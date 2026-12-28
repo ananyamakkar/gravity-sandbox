@@ -12,6 +12,7 @@ export function createWorld(capacity = 512) {
     radius: f(),
     color: new Array(capacity).fill(null),   // null = automatic, or [r, g, b]
     softening: 1e-4,
+    gr: 0,   // relativity strength: 0 = off
     time: 0,
   };
 }
@@ -58,6 +59,7 @@ export function computeAccelerations(w) {
       ax[j] -= fj * dx; ay[j] -= fj * dy; az[j] -= fj * dz;
     }
   }
+  if (w.gr > 0) addRelativity(w);   // <-- the new line
 }
 
 export function stepVerlet(w, dt) {
@@ -81,6 +83,7 @@ export function cloneWorld(w) {
   const c = createWorld(w.capacity);
   c.n = w.n;
   c.softening = w.softening;
+  c.gr = w.gr;   // <-- the new line
   c.time = w.time;
   for (const key of ['px','py','pz','vx','vy','vz','ax','ay','az','mass','radius']) {
     c[key].set(w[key]);
@@ -366,3 +369,23 @@ export function adaptiveDt(w, eta = 0.02) {
   return Math.max(1e-6, eta * Math.sqrt(t2min));
 }
 
+// Approximate relativity: a small extra pull towards the heaviest body
+const C = 63241; // speed of light in AU/yr
+
+function addRelativity(w) {
+  const { n, px, py, pz, vx, vy, vz, ax, ay, az, mass } = w;
+  let s = 0;
+  for (let i = 1; i < n; i++) if (mass[i] > mass[s]) s = i;
+
+  for (let i = 0; i < n; i++) {
+    if (i === s) continue;
+    const x = px[i] - px[s], y = py[i] - py[s], z = pz[i] - pz[s];
+    const u = vx[i] - vx[s], v = vy[i] - vy[s], q = vz[i] - vz[s];
+    const r2 = x * x + y * y + z * z + w.softening * w.softening;
+    const h2 = (y*q - z*v)**2 + (z*u - x*q)**2 + (x*v - y*u)**2;
+    const k = w.gr * 3 * G * h2 / (C * C * r2 * r2 * Math.sqrt(r2));
+    const fi = k * mass[s], fs = k * mass[i];
+    ax[i] -= fi * x; ay[i] -= fi * y; az[i] -= fi * z;
+    ax[s] += fs * x; ay[s] += fs * y; az[s] += fs * z;
+  }
+}

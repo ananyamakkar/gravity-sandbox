@@ -914,6 +914,13 @@ for (const [id, tip] of Object.entries(TIPS)) {
     if (el) (el.closest('label') || el).title = tip;
 }
 
+// ---- Relativity toggle ----
+document.getElementById('relativity').addEventListener('change', (e) => {
+    w.gr = e.target.checked ? 100000 : 0;
+    computeAccelerations(w);
+    resetBaseline();
+});
+
 // ---- Main loop ----
 let last = performance.now();
 let acc = 0;
