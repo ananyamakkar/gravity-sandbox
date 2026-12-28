@@ -791,6 +791,42 @@ function loadFromHash() {
 window.addEventListener('hashchange', loadFromHash);
 loadFromHash();
 
+// ---- Save / Load in this browser ----
+const saveBtn = document.getElementById('btn-save');
+const loadBtn = document.getElementById('btn-load');
+const SAVE_KEY = 'gravity-sandbox-save';
+
+function flash(btn, text) {
+    const original = btn.id === 'btn-save' ? 'Save' : 'Load';
+    btn.textContent = text;
+    setTimeout(() => { btn.textContent = original; }, 1500);
+}
+
+saveBtn.addEventListener('click', () => {
+    const scene = encodeScene(w, {
+        speed, gain: launchGain, trueScale, method, collisionMode,
+        cam: { target: cam.target, yaw: cam.yaw, pitch: cam.pitch,
+               distance: cam.distance },
+    });
+    try {
+        localStorage.setItem(SAVE_KEY, scene);
+        flash(saveBtn, 'Saved!');
+    } catch {
+        flash(saveBtn, 'Could not save');
+    }
+});
+
+loadBtn.addEventListener('click', () => {
+    const scene = localStorage.getItem(SAVE_KEY);
+    if (!scene) {
+        flash(loadBtn, 'Nothing saved');
+        return;
+    }
+    history.replaceState(null, '', '#' + scene);
+    loadFromHash();
+    flash(loadBtn, 'Loaded!');
+});
+
 // ---- Main loop ----
 let last = performance.now();
 let acc = 0;
