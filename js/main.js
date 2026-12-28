@@ -838,6 +838,53 @@ document.getElementById('btn-shot').addEventListener('click', () => {
     });
 });
 
+// ---- Touch: pinch to zoom, two-finger drag to rotate ----
+const fingers = new Map();   // fingers currently on the screen
+let gesture = false;         // true once a second finger touches
+
+function fingerInfo() {
+    const [a, b] = [...fingers.values()];
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2,
+             d: Math.hypot(a.x - b.x, a.y - b.y) };
+}
+
+function onTouch(e) {
+    if (e.pointerType !== 'touch') return;   // leave the mouse alone
+
+    if (e.type === 'pointerdown') {
+        fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (fingers.size >= 2) {             // cancel the one-finger action
+            gesture = true;
+            mode = null;
+            aim = null;
+            moveIdx = -1;
+        }
+    } else if (e.type === 'pointermove') {
+        if (!fingers.has(e.pointerId)) return;
+        const before = fingers.size === 2 ? fingerInfo() : null;
+        fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (before) {
+            const now = fingerInfo();
+            if (now.d > 0) {
+                cam.distance = Math.min(200, Math.max(0.004, cam.distance * before.d / now.d));
+            }
+            cam.yaw -= (now.x - before.x) * 0.005;
+            cam.pitch = Math.min(Math.PI / 2,
+                        Math.max(-Math.PI / 2, cam.pitch + (now.y - before.y) * 0.005));
+        }
+    } else {                                 // finger lifted or cancelled
+        fingers.delete(e.pointerId);
+    }
+
+    // while pinching, stop the normal launch/select code from running
+    if (gesture) e.stopImmediatePropagation();
+    if (fingers.size === 0) gesture = false;
+}
+
+for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) {
+    canvas.addEventListener(type, onTouch, { capture: true });
+}
+
 // ---- Main loop ----
 let last = performance.now();
 let acc = 0;
