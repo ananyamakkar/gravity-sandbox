@@ -4,6 +4,7 @@ import { createWorld, addBody, removeBody, computeAccelerations, step, predictPa
          diagnostics, radiusFromMass, handleCollisions, adaptiveDt } from './physics.js';
 import { orbitalElements, sampleOrbit, AU_YR_TO_KMS } from './orbits.js';
 import { loadPreset } from './presets.js';
+import { encodeScene, decodeScene } from './share.js';
 
 
 const canvas = document.getElementById('view');
@@ -755,6 +756,40 @@ canvas.addEventListener('wheel', (e) => {
     cam.distance = Math.min(200, Math.max(0.004, cam.distance));
 }, { passive: false });
 
+// ---- Share links ----
+const shareBtn = document.getElementById('btn-share');
+shareBtn.addEventListener('click', async () => {
+    location.hash = encodeScene(w, {
+        speed, gain: launchGain, trueScale, method, collisionMode,
+        cam: { target: cam.target, yaw: cam.yaw, pitch: cam.pitch,
+               distance: cam.distance },
+    });
+    try {
+        await navigator.clipboard.writeText(location.href);
+        shareBtn.textContent = 'Copied!';
+    } catch {
+        shareBtn.textContent = 'Copy it from the address bar';
+    }
+    setTimeout(() => { shareBtn.textContent = 'Copy share link'; }, 2000);
+});
+
+function loadFromHash() {
+    if (!location.hash) return;
+    const s = decodeScene(w, location.hash.slice(1));
+    if (!s) return;
+    applyScale(s.trueScale);
+    setSpeed(s.speed);
+    setGain(s.gain);
+    method = document.getElementById('method').value = s.method;
+    collisionMode = document.getElementById('collide').value = s.collisionMode;
+    Object.assign(cam, s.cam);
+    selected = -1;
+    setFollow(-1);
+    renderer.clearTrails();
+    resetBaseline();
+}
+window.addEventListener('hashchange', loadFromHash);
+loadFromHash();
 
 // ---- Main loop ----
 let last = performance.now();
