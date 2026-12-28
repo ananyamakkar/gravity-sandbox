@@ -213,3 +213,35 @@ canvas {
   cursor: pointer;
 }
 #edit button:hover { background: rgba(60, 80, 150, 0.9); }
+
+/* ---- Phone layout ---- */
+#btn-menu { display: none; }
+
+@media (max-width: 700px) {
+  #btn-menu {
+    display: block;
+    position: fixed;
+    top: 8px;
+    right: 8px;
+    padding: 8px 12px;
+    background: #3a5bd9;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+  }
+  #clock { left: 8px; transform: none; }
+  #toolbar { top: 52px; max-height: 60vh; }
+  #toolbar.closed { display: none; }
+  #cons { display: none; }
+  #info, #edit {
+    top: auto;
+    bottom: 8px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-height: 35vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+  }
+  #edit { bottom: calc(35vh + 16px); }
+}

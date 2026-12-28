@@ -885,6 +885,13 @@ for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'])
     canvas.addEventListener(type, onTouch, { capture: true });
 }
 
+// ---- Phone menu button ----
+const toolbar = document.getElementById('toolbar');
+document.getElementById('btn-menu').addEventListener('click', () => {
+    toolbar.classList.toggle('closed');
+});
+if (window.innerWidth <= 700) toolbar.classList.add('closed');
+
 // ---- Main loop ----
 let last = performance.now();
 let acc = 0;
