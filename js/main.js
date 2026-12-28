@@ -110,6 +110,7 @@ toolBtns.forEach((b) => {
 
 // Each scenario can set its natural scale mode, speed and launch strength
 function applyPresetDefaults(p) {
+    document.getElementById('relativity').checked = w.gr > 0;
     applyScale(p.trueScale === true);
     setSpeed(p.speed !== undefined ? p.speed : 0.5);
     setGain(p.gain !== undefined ? p.gain : 4);

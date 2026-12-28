@@ -8,7 +8,7 @@ export function encodeScene(w, settings) {
                      w.mass[i], w.radius[i]].map((x) => Number(x.toPrecision(10)))
                     .concat([w.color[i]]));
     }
-    const json = JSON.stringify({ v: 1, soft: w.softening, time: w.time, settings, bodies });
+    const json = JSON.stringify({ v: 1, soft: w.softening, gr: w.gr, time: w.time, settings, bodies });
     return btoa(json).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
@@ -22,6 +22,7 @@ export function decodeScene(w, text) {
         w.n = 0;
         w.color.fill(null);
         w.softening = data.soft;
+        w.gr = data.gr || 0;
         w.time = data.time;
         for (const [px, py, pz, vx, vy, vz, mass, radius, color] of data.bodies) {
             addBody(w, { pos: [px, py, pz], vel: [vx, vy, vz], mass, radius, color });
