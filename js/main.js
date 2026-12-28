@@ -827,6 +827,17 @@ loadBtn.addEventListener('click', () => {
     flash(loadBtn, 'Loaded!');
 });
 
+// ---- Screenshot ----
+document.getElementById('btn-shot').addEventListener('click', () => {
+    canvas.toBlob((blob) => {
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'gravity-sandbox.png';
+        link.click();
+        URL.revokeObjectURL(link.href);
+    });
+});
+
 // ---- Main loop ----
 let last = performance.now();
 let acc = 0;
