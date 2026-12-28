@@ -892,6 +892,28 @@ document.getElementById('btn-menu').addEventListener('click', () => {
 });
 if (window.innerWidth <= 700) toolbar.classList.add('closed');
 
+// ---- Tooltips ----
+const TIPS = {
+    speed: 'How many simulated years pass each real second',
+    method: 'How motion is calculated. Verlet keeps energy steady; Euler drifts',
+    adaptive: 'Takes smaller steps when bodies get close, for accuracy',
+    collide: 'Merge: bodies combine. Bounce: they rebound',
+    incl: 'Tilts the launch out of the flat reference plane',
+    height: 'Starts the body above or below the reference plane',
+    gain: 'How fast a body launches for the same drag length',
+    soft: 'Weakens gravity at very short range to avoid extreme forces',
+    'btn-zero': 'Stops the whole system from drifting across the screen',
+    'ov-com': 'Center of mass: the balance point of the system',
+    'ov-hill': "Hill sphere: where a body's own gravity can hold a moon",
+    'ov-hz': 'Habitable zone: where liquid water could exist',
+    'btn-ortho': 'Switch between perspective and true-proportion views',
+};
+
+for (const [id, tip] of Object.entries(TIPS)) {
+    const el = document.getElementById(id);
+    if (el) (el.closest('label') || el).title = tip;
+}
+
 // ---- Main loop ----
 let last = performance.now();
 let acc = 0;
