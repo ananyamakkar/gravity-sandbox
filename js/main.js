@@ -701,7 +701,7 @@ canvas.addEventListener('pointermove', (e) => {
             if (p) {
                 aim.current = p;
                 const vel = launchVelocity(aim.start, p);
-                aim.path = predictPath(w, aim.start, vel, launchMass, 400, 0.002, followIdx);
+                aim.path = predictPath(w, aim.start, vel, launchMass, Math.round(previewYears / 0.002), 0.002, followIdx);
                 aim.plane = aimPlane(aim.start, vel);
             }
         }
@@ -920,6 +920,13 @@ document.getElementById('relativity').addEventListener('change', (e) => {
     w.gr = e.target.checked ? 100000 : 0;
     computeAccelerations(w);
     resetBaseline();
+});
+
+// ---- Preview length ----
+var previewYears = 0.8;
+document.getElementById('preview').addEventListener('input', (e) => {
+    previewYears = Number(e.target.value);
+    document.getElementById('preview-val').textContent = previewYears;
 });
 
 // ---- Main loop ----
