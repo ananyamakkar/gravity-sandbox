@@ -5,6 +5,7 @@ import { createWorld, addBody, removeBody, computeAccelerations, step, predictPa
 import { orbitalElements, sampleOrbit, findDominant, AU_YR_TO_KMS } from './orbits.js';
 import { loadPreset } from './presets.js';
 import { encodeScene, decodeScene } from './share.js';
+import { findRocheBreak } from './roche.js';
 
 
 const canvas = document.getElementById('view');
@@ -998,6 +999,15 @@ function remapIndex(idx, ev) {
 
 
 function runCollisions() {
+        if (document.getElementById('roche').checked) {
+        const hit = findRocheBreak(w, trueScale ? 1 : COLLISION_SCALE);
+        if (hit) {
+            deleteBody(hit.index);
+            for (const piece of hit.pieces) addBody(w, piece);
+            computeAccelerations(w);
+            resetBaseline();
+        }
+    }
     const events = handleCollisions(w, trueScale ? 1 : COLLISION_SCALE, collisionMode);
     if (events.length > 0) {
         for (const ev of events) {
