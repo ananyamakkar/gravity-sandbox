@@ -2,7 +2,7 @@ import { createCamera, project, unproject } from './camera.js';
 import { createRenderer } from './renderer2d.js';
 import { createWorld, addBody, removeBody, computeAccelerations, step, predictPath,
          diagnostics, radiusFromMass, handleCollisions, adaptiveDt } from './physics.js';
-import { orbitalElements, sampleOrbit, AU_YR_TO_KMS } from './orbits.js';
+import { orbitalElements, sampleOrbit, findDominant, AU_YR_TO_KMS } from './orbits.js';
 import { loadPreset } from './presets.js';
 import { encodeScene, decodeScene } from './share.js';
 
@@ -927,6 +927,57 @@ var previewYears = 0.8;
 document.getElementById('preview').addEventListener('input', (e) => {
     previewYears = Number(e.target.value);
     document.getElementById('preview-val').textContent = previewYears;
+});
+
+// ---- Flatten: rotate the system so an orbit lies on the grid ----
+document.getElementById('btn-flatten').addEventListener('click', () => {
+    let total = 0, c = [0, 0, 0], cv = [0, 0, 0];
+    for (let i = 0; i < w.n; i++) {
+        const m = w.mass[i];
+        total += m;
+        c[0] += m * w.px[i]; c[1] += m * w.py[i]; c[2] += m * w.pz[i];
+        cv[0] += m * w.vx[i]; cv[1] += m * w.vy[i]; cv[2] += m * w.vz[i];
+    }
+    if (!total) return;
+    c = c.map((x) => x / total);
+    cv = cv.map((x) => x / total);
+
+    // Which spin should point "up"? The selected orbit, or the whole system
+    const parent = selected >= 0 && selected < w.n ? findDominant(w, selected) : -1;
+    let hx = 0, hy = 0, hz = 0;
+    for (let i = 0; i < w.n; i++) {
+        if (parent >= 0 && i !== selected) continue;
+        const o = parent >= 0 ? [w.px[parent], w.py[parent], w.pz[parent]] : c;
+        const ov = parent >= 0 ? [w.vx[parent], w.vy[parent], w.vz[parent]] : cv;
+        const x = w.px[i] - o[0], y = w.py[i] - o[1], z = w.pz[i] - o[2];
+        const u = w.vx[i] - ov[0], v = w.vy[i] - ov[1], q = w.vz[i] - ov[2];
+        hx += w.mass[i] * (y * q - z * v);
+        hy += w.mass[i] * (z * u - x * q);
+        hz += w.mass[i] * (x * v - y * u);
+    }
+    const len = Math.hypot(hx, hy, hz);
+    if (!len) return;
+
+    const cos = hz / len;
+    const sin = Math.hypot(hx, hy) / len;
+    const kx = sin > 1e-12 ? hy / len / sin : 1;   // axis to turn around
+    const ky = sin > 1e-12 ? -hx / len / sin : 0;
+
+    function turn(x, y, z) {
+        const d = (kx * x + ky * y) * (1 - cos);
+        return [x * cos + ky * z * sin + kx * d,
+                y * cos - kx * z * sin + ky * d,
+                z * cos + (kx * y - ky * x) * sin];
+    }
+
+    for (let i = 0; i < w.n; i++) {
+        const p = turn(w.px[i] - c[0], w.py[i] - c[1], w.pz[i] - c[2]);
+        w.px[i] = c[0] + p[0]; w.py[i] = c[1] + p[1]; w.pz[i] = c[2] + p[2];
+        [w.vx[i], w.vy[i], w.vz[i]] = turn(w.vx[i], w.vy[i], w.vz[i]);
+    }
+    computeAccelerations(w);
+    renderer.clearTrails();
+    resetBaseline();
 });
 
 // ---- Main loop ----
