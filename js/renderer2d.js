@@ -191,7 +191,7 @@ function drawNebula(cam) {
   function starColor(m) {
     const t = Math.min(1, Math.max(0, (Math.log10(m) + 1) / 2));
     const lerp = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
-    const red = [255, 120, 80], yellow = [255, 240, 210], blue = [160, 195, 255];
+    const red = [200, 85, 45], yellow = [240, 195, 100], blue = [150, 190, 215];
     return t < 0.5 ? lerp(red, yellow, t / 0.5) : lerp(yellow, blue, (t - 0.5) / 0.5);
   }
 
@@ -242,9 +242,9 @@ function drawNebula(cam) {
     if (w.color[i]) return w.color[i];
     const m = w.mass[i];
     if (m > 0.05) return starColor(m);            // star
-    if (m > GIANT_MASS) return [255, 190, 120];   // gas giant: tan/orange
-    if (m > ROCKY_MASS) return [110, 200, 255];   // Earth-sized: blue
-    return [190, 190, 200];                       // small rocks: grey
+    if (m > GIANT_MASS) return [215, 150, 60];    // gas giant: ochre
+    if (m > ROCKY_MASS) return [90, 145, 190];    // Earth-sized: steel blue
+    return [200, 185, 150];                       // rocks: moon cream
   }
 
   // Strokes the path built so far in one draw call, then starts a fresh path.
@@ -576,9 +576,9 @@ function drawStar(p, mass, r, f, override = null) {
     // Base colour by type
     let base;
     if (w.color[i]) base = w.color[i];
-    else if (isGiant) base = [225, 185, 130];
-    else if (m > ROCKY_MASS) base = [90, 170, 255];
-    else base = [175, 150, 125];
+    else if (isGiant) base = [190, 125, 55];
+    else if (m > ROCKY_MASS) base = [65, 115, 165];
+    else base = [170, 155, 125];
 
     // Light direction in camera space (defaults to "from the viewer")
     let lx = 0, ly = 0, lz = -1;
@@ -634,7 +634,7 @@ function drawStar(p, mass, r, f, override = null) {
     }
 
     if (!isGiant && m > ROCKY_MASS) {        // Earth-like
-      drawSurface(p, r, m, ['rgba(70,160,80,0.9)', 'rgba(150,130,70,0.85)'], 14, 0.3);
+      drawSurface(p, r, m, ['rgba(160,110,55,0.9)', 'rgba(95,115,100,0.85)'], 14, 0.3);
       drawSurface(p, r, m + 1, ['rgba(255,255,255,0.45)'], 9, 0.22);    // clouds
       ctx.save();
       ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.clip();
@@ -645,9 +645,9 @@ function drawStar(p, mass, r, f, override = null) {
       ctx.fill();
       ctx.restore();
     } else if (!isGiant) {                   // moons and rocks: craters
-      drawSurface(p, r, m, ['rgba(60,45,40,0.55)', 'rgba(230,215,200,0.3)'], 16, 0.18);
+      drawSurface(p, r, m, ['rgba(75,45,35,0.6)', 'rgba(225,215,185,0.35)'], 16, 0.18);
     } else {                                 // gas giant: storms
-      drawSurface(p, r, m, ['rgba(190,70,40,0.85)'], 3, 0.2);
+      drawSurface(p, r, m, ['rgba(165,65,40,0.9)'], 3, 0.2);
     }
 
     // shade the side facing away from the star, details included
@@ -1022,7 +1022,12 @@ function drawEdgeGlow(cam, w) {
 
   function render(cam, w, aim, selected = -1, orbit = null, flashes = [], follow = -1) {
     addFlashes(flashes);
-    ctx.fillStyle = '#05060a';
+    const sky = ctx.createLinearGradient(0, 0, 0, height);
+    sky.addColorStop(0, '#08070b');
+    sky.addColorStop(0.55, '#0f0c14');
+    sky.addColorStop(0.85, '#17121e');
+    sky.addColorStop(1, '#1d1622');
+    ctx.fillStyle = sky;
     ctx.fillRect(0, 0, width, height);
     drawNebula(cam); 
     drawStarfield(cam);
