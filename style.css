@@ -245,3 +245,60 @@ canvas {
   }
   #edit { bottom: calc(35vh + 16px); }
 }
+
+/* ---- Pixel fonts ---- */
+body, button, select, input, label {
+  font-family: 'VT323', monospace !important;
+  font-size: 18px;
+}
+
+h1, h2, h3, button {
+  font-family: 'Press Start 2P', monospace !important;
+}
+
+h1, h2, h3 { font-size: 12px; }
+button { font-size: 9px; line-height: 1.6; }
+
+/* ---- Space RPG panels and buttons ---- */
+#toolbar, #info, #cons, #edit, #clock {
+  background: #141b3c;
+  border: 4px solid #f4e9c8;
+  border-radius: 0;
+  box-shadow: 6px 6px 0 #000;
+  color: #f4e9c8;
+}
+
+#toolbar button, #edit button, #btn-menu {
+  background: #2b3770;
+  color: #f4e9c8;
+  border: 3px solid #f4e9c8;
+  border-radius: 0;
+  padding: 6px 8px;
+  box-shadow: 3px 3px 0 #000;
+  cursor: pointer;
+}
+
+#toolbar button:hover, #edit button:hover {
+  background: #3d4c94;
+}
+
+/* buttons push down when clicked */
+#toolbar button:active, #edit button:active, #btn-menu:active {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+#toolbar #tools button.active {
+  background: #ff9f43;
+  color: #141b3c;
+}
+
+#toolbar select {
+  background: #2b3770;
+  color: #f4e9c8;
+  border: 3px solid #f4e9c8;
+  border-radius: 0;
+}
+
+#info h3, #cons h3, #edit h3 { color: #ff9f43; }
+input { accent-color: #ff9f43; }
