@@ -1205,6 +1205,12 @@ showPlayState();
 restartBtn.title = 'Restart';
 restartBtn.setAttribute('aria-label', 'Restart');
 
+// ---- Heading for the left panel ----
+const panelTitle = document.createElement('h2');
+panelTitle.id = 'panel-title';
+panelTitle.textContent = 'Control Panel';
+document.getElementById('toolbar').prepend(panelTitle);
+
 // ---- Main loop ----
 let last = performance.now();
 let acc = 0;
