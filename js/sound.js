@@ -37,10 +37,22 @@ export function play(name) {
 
 export function toggleMute() {
     muted = !muted;
+    if (muted) music.pause();
+    else music.play().catch(() => {});
     return muted;
 }
 
 // every button clicks
 document.addEventListener('click', (e) => {
     if (e.target.closest('button')) play('click');
+});
+
+// ---- Background music ----
+const music = new Audio('audio/title.mp3');
+music.loop = true;
+music.volume = 0.3;   // quieter than the effects
+
+// browsers only allow sound after the player clicks something
+document.addEventListener('pointerdown', () => {
+    if (!muted && music.paused) music.play().catch(() => {});
 });
