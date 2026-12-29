@@ -519,3 +519,18 @@ input { accent-color: #d98a2b; }
 #btn-mute::before { content: ''; display: inline-block; width: 24px; height: 24px;
   vertical-align: middle; background: currentColor;
   mask: var(--icon) center / contain no-repeat; }
+
+#title h1 { font-size: clamp(28px, 9vw, 64px); letter-spacing: 4px; margin: 0; }
+#t-sub { margin: 0 0 16px; font-size: 24px; color: #b9b0c4; }
+
+#controls { position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 10px; z-index: 15; }
+#controls button { width: 48px; height: 48px; padding: 0; font-size: 0 !important;
+  display: flex; align-items: center; justify-content: center;
+  background: #2a2432; color: #e3d9bd; border: 3px solid #d98a2b;
+  box-shadow: 3px 3px 0 #000; cursor: pointer; }
+#controls button::before { content: ''; width: 24px; height: 24px;
+  background: currentColor; mask: var(--icon) center / contain no-repeat; }
+#btn-play { --icon: url('https://cdn.jsdelivr.net/npm/pixelarticons@2.4.2/svg/pause.svg'); }
+#btn-play.is-play { --icon: url('https://cdn.jsdelivr.net/npm/pixelarticons@2.4.2/svg/play.svg'); }
+#btn-restart { --icon: url('https://cdn.jsdelivr.net/npm/pixelarticons@2.4.2/svg/reload.svg'); }

@@ -1074,7 +1074,8 @@ setInterval(() => { if (!paused) checkSlingshot(w); }, 100);
 const title = document.createElement('div');
 title.id = 'title';
 title.innerHTML = `
-  <h1>GRAVITY SANDBOX</h1>
+  <h1>TENEBRIS</h1>
+  <p id="t-sub">A gravity sandbox game developed by someone nerdy about space and the physics behind it</p>
   <button id="t-play">Play</button>
   <button id="t-log">Star Log</button>
   <button id="t-help">How to play</button>
@@ -1185,6 +1186,24 @@ muteBtn.addEventListener('click', () => {
     muteBtn.classList.toggle('off', off);
     muteBtn.dataset.tip = off ? 'Sound off' : 'Sound on';
 });
+
+// ---- Pause and restart as icons under the clock ----
+const controls = document.createElement('div');
+controls.id = 'controls';
+const restartBtn = document.getElementById('btn-restart');
+controls.append(playBtn, restartBtn);
+document.body.append(controls);
+
+function showPlayState() {
+    const label = playBtn.textContent;            // "Play" or "Pause"
+    playBtn.classList.toggle('is-play', label === 'Play');
+    playBtn.title = label;
+    playBtn.setAttribute('aria-label', label);
+}
+new MutationObserver(showPlayState).observe(playBtn, { childList: true });
+showPlayState();
+restartBtn.title = 'Restart';
+restartBtn.setAttribute('aria-label', 'Restart');
 
 // ---- Main loop ----
 let last = performance.now();
