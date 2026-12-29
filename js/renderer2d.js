@@ -162,31 +162,78 @@ function drawNebula(cam) {
     return v.toExponential(0);
   }
 
+  // ---- Nebula swirls on the orbit plane ----
+  function makePuff(rgb) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g = c.getContext('2d');
+    const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    grad.addColorStop(0, `rgba(${rgb}, 1)`);
+    grad.addColorStop(1, `rgba(${rgb}, 0)`);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 128, 128);
+    return c;
+  }
+  const puffs = [makePuff('125, 60, 105'), makePuff('190, 105, 45'), makePuff('60, 80, 130')];
+
   function drawGrid(cam) {
-    // Cover everything from the origin out to the far edge of the view
+    const turn = performance.now() / 40000;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    for (let arm = 0; arm < 3; arm++) {
+      for (let k = 1; k <= 28; k++) {
+        const t = k / 28;
+        const a = arm * (Math.PI * 2 / 3) + t * 3.5 + turn;
+        const d = t * cam.distance * 0.8;
+        const wobble = Math.sin(k * 12.9 + arm * 7) * cam.distance * 0.04;
+        const p = project(cam, [(d + wobble) * Math.cos(a), (d + wobble) * Math.sin(a), 0], width, height);
+        if (!p) continue;
+        const size = cam.distance * (0.08 + 0.2 * t) * p.scale;
+        ctx.globalAlpha = 0.11 * (1 - t * 0.6);
+        ctx.drawImage(puffs[arm], p.x - size / 2, p.y - size / 2, size, size);
+      }
+    }
+    ctx.restore();
+  }
+
+  // ---- Old-style grid, drawn over the swirls ----
+  function drawLines(cam) {
     const extent = Math.hypot(cam.target[0], cam.target[1]) + cam.distance;
     const step = niceStep(extent / 8);
     const rings = Math.min(12, Math.max(1, Math.ceil(extent / step)));
     const outer = rings * step;
-
-    for (let r = 1; r <= rings; r++) {
-      drawRing(cam, r * step, 'rgba(120, 150, 255, 0.18)');
-    }
-
-    ctx.strokeStyle = 'rgba(120, 150, 255, 0.10)';
     ctx.lineWidth = 1;
-    const p1 = project(cam, [0, 0, 0], width, height);
-    for (let k = 0; k < 12; k++) {
-      const a = (k / 12) * Math.PI * 2;
-      const p2 = project(cam, [outer * Math.cos(a), outer * Math.sin(a), 0], width, height);
-      if (!p1 || !p2) continue;
+
+    // rings
+    ctx.strokeStyle = 'rgba(120, 150, 255, 0.18)';
+    for (let r = 1; r <= rings; r++) {
       ctx.beginPath();
-      ctx.moveTo(p1.x, p1.y);
-      ctx.lineTo(p2.x, p2.y);
+      let started = false;
+      for (let i = 0; i <= 128; i++) {
+        const a = (i / 128) * Math.PI * 2;
+        const p = project(cam, [r * step * Math.cos(a), r * step * Math.sin(a), 0], width, height);
+        if (!p) { started = false; continue; }
+        if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+        else ctx.lineTo(p.x, p.y);
+      }
       ctx.stroke();
     }
 
-    // Distance labels along the +x axis
+    // straight spokes
+    ctx.strokeStyle = 'rgba(120, 150, 255, 0.10)';
+    const c = project(cam, [0, 0, 0], width, height);
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI * 2;
+      const p = project(cam, [outer * Math.cos(a), outer * Math.sin(a), 0], width, height);
+      if (!c || !p) continue;
+      ctx.beginPath();
+      ctx.moveTo(c.x, c.y);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    }
+
+    // distance labels
     ctx.font = '10px system-ui, sans-serif';
     ctx.fillStyle = 'rgba(150, 170, 255, 0.55)';
     for (let r = 1; r <= rings; r++) {
@@ -1062,6 +1109,7 @@ function drawEdgeGlow(cam, w) {
     drawNebula(cam); 
     drawStarfield(cam);
     drawGrid(cam);
+    drawLines(cam);
     drawGravityField(cam, w);    
     drawHabitableZone(cam, w);
     drawOrbitPlane(cam, orbit);
