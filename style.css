@@ -330,3 +330,46 @@ input { accent-color: #ff9f43; }
 #btn-save  { --icon: url('https://cdn.jsdelivr.net/npm/pixelarticons@2.4.2/svg/save.svg'); }
 #btn-load  { --icon: url('https://cdn.jsdelivr.net/npm/pixelarticons@2.4.2/svg/folder.svg'); }
 #btn-gear  { --icon: url('https://cdn.jsdelivr.net/npm/pixelarticons@2.4.2/svg/settings-cog.svg'); }
+
+#tools {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  flex-wrap: nowrap;
+  max-width: none;
+  gap: 8px;
+  padding: 8px;
+  background: #141b3c;
+  border: 4px solid #f4e9c8;
+  box-shadow: 6px 6px 0 #000;
+}
+
+#tools button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 70px;
+  padding: 6px;
+  background: #2b3770;
+  color: #f4e9c8;
+  border: 3px solid #f4e9c8;
+  font-size: 8px;
+  cursor: pointer;
+}
+
+#tools button.active { background: #ff9f43; color: #141b3c; }
+
+#tools button::before {
+  content: '';
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+[data-tool="launch"] { --icon: url('https://cdn.jsdelivr.net/npm/pixelarticons@2.4.2/svg/zap.svg'); }
+[data-tool="select"] { --icon: url('https://cdn.jsdelivr.net/npm/pixelarticons@2.4.2/svg/cursor-minimal.svg'); }
+[data-tool="move"]   { --icon: url('https://cdn.jsdelivr.net/npm/pixelarticons@2.4.2/svg/move.svg'); }
+[data-tool="delete"] { --icon: url('https://cdn.jsdelivr.net/npm/pixelarticons@2.4.2/svg/trash.svg'); }

@@ -1042,6 +1042,9 @@ gearBtn.addEventListener('click', () => {
 advanced.addEventListener('toggle', showReadouts);
 showReadouts();
 
+// ---- Bottom hotbar ----
+document.body.append(document.getElementById('tools'));
+
 // ---- Main loop ----
 let last = performance.now();
 let acc = 0;
