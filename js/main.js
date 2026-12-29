@@ -1322,26 +1322,40 @@ if (!location.hash) {
 }
 
 // ---- Short tutorial ----
+// [what to say, which buttons to reveal during that step]
 const STEPS = [
-    'Welcome! This is your Sun. Everything you launch will feel its gravity.',
-    'Press on empty space, drag, then let go to launch a planet.',
-    'Watch the word and power bar while aiming. Try to get ORBIT!',
-    'Scroll or pinch to zoom. The bottom bar lets you select, move and delete.',
-    'Discover new things to fill your Star Log.',
-    'Have fun exploring and learning!',
+    ['Welcome! This is your Sun. Everything you launch will feel its gravity.', ''],
+    ['Press on empty space, drag, then let go to launch a planet.', ''],
+    ['The Control Panel picks your body, mass, tilt and speed.', '#toolbar'],
+    ['The bottom bar lets you launch, select, move and delete.', '#tools'],
+    ['Pause or restart here.', '#controls'],
+    ['Screenshot, share, save and load are over here.', '#corner'],
+    ['New discoveries are collected in your Star Log.', '#btn-log'],
+    ['Home takes you back. Settings has sound and help.', '#btn-home, #btn-gear'],
+    ['Have fun exploring and learning!', ''],
 ];
 const tutorial = document.createElement('div');
 tutorial.id = 'tutorial';
 
 function showStep(i) {
+    const [text, spot] = STEPS[i];
     const last = i === STEPS.length - 1;
-    tutorial.innerHTML = `<p>${STEPS[i]}</p>
+    document.body.classList.add('tutoring');
+    document.querySelectorAll('.spot').forEach((el) => el.classList.remove('spot'));
+    if (spot) document.querySelectorAll(spot).forEach((el) => el.classList.add('spot'));
+
+    tutorial.innerHTML = `<p>${text}</p>
         <button id="tut-next">${last ? 'Let’s go!' : 'Next'}</button>
         ${last ? '' : '<button id="tut-skip">Skip</button>'}`;
     document.body.append(tutorial);
     tutorial.querySelector('#tut-next').onclick = () => (last ? tutorial.remove() : showStep(i + 1));
     if (!last) tutorial.querySelector('#tut-skip').onclick = () => tutorial.remove();
 }
+
+// when the tutorial closes, bring every button back
+new MutationObserver(() => {
+    if (!tutorial.isConnected) document.body.classList.remove('tutoring');
+}).observe(document.body, { childList: true });
 
 // ---- Fade from the title into the game ----
 const fade = document.createElement('div');
@@ -1364,12 +1378,57 @@ title.addEventListener('click', (e) => {
             seen = localStorage.getItem('tenebris-tutorial') === '1';
             localStorage.setItem('tenebris-tutorial', '1');
         } catch { /* show it again next time */ }
-        if (!seen) setTimeout(() => showStep(0), 700);
+        if (!seen) showStep(0);
     }, 700);
 }, true);
 
 homeBtn.addEventListener('click', () => tutorial.remove());
 addButton('Replay tutorial', () => showStep(0));
+
+// ---- Hide the buttons after 5 quiet seconds ----
+let idleTimer;
+function wake() {
+    document.body.classList.remove('idle');
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+        const busy = !drawer.hidden || !document.getElementById('starlog').hidden;
+        if (busy) wake();
+        else document.body.classList.add('idle');
+    }, 5000);
+}
+for (const type of ['pointerdown', 'pointerup', 'keydown', 'wheel', 'input']) {
+    window.addEventListener(type, wake, true);
+}
+wake();
+
+// ---- Advanced becomes a popup ----
+const sim = document.createElement('div');
+sim.id = 'sim';
+sim.hidden = true;
+sim.innerHTML = '<div class="help-box"><h2>SPECIFIC SCENARIOS</h2></div>';
+document.body.append(sim);
+const simBox = sim.firstElementChild;
+
+// move everything except the old dropdown heading into the popup
+simBox.append(...[...advanced.children].filter((el) => el.tagName !== 'SUMMARY'));
+advanced.open = true;                      // keeps the readouts switched on
+simBox.append(document.getElementById('cons'));
+document.getElementById('cons').hidden = false;
+advanced.remove();
+
+const closeSim = document.createElement('button');
+closeSim.textContent = 'Close';
+closeSim.addEventListener('click', () => { sim.hidden = true; });
+simBox.append(closeSim);
+
+const simBtn = document.createElement('button');
+simBtn.id = 'btn-sim';
+simBtn.textContent = 'Specific Scenarios';
+simBtn.addEventListener('click', () => { sim.hidden = false; });
+document.getElementById('toolbar').append(simBtn);
+
+// picking a scenario closes the popup so you can watch it
+document.getElementById('preset').addEventListener('change', () => { sim.hidden = true; });
 
 // ---- Main loop ----
 let last = performance.now();
