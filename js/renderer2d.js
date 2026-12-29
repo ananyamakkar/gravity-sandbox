@@ -473,7 +473,6 @@ function drawNebula(cam) {
       }
     }
     ctx.globalCompositeOperation = 'source-over';
-        drawSurface(p, r, mass, ['rgba(180,70,10,0.4)', 'rgba(255,255,255,0.35)'], 18, 0.14);
   }
 
 
@@ -529,6 +528,7 @@ function drawStar(p, mass, r, f, override = null) {
     ctx.fill();
 
     ctx.globalCompositeOperation = 'source-over';
+            drawSurface(p, r, mass, ['rgba(180,70,10,0.4)', 'rgba(255,255,255,0.35)'], 18, 0.14);
   }
 
   // ---- Planets: lit spheres, with bands and rings for giants ----
