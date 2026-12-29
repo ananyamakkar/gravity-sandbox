@@ -47,6 +47,7 @@ export function discover(id) {
     try { localStorage.setItem(KEY, JSON.stringify(found)); } catch { /* not saved */ }
     render();
     play('discovery');
+        if (window.noPopups) return;       // still saved, just no card
 
     const card = make('div', { className: 'card' });
     card.append(make('h3', { textContent: 'NEW DISCOVERY!' }),
@@ -100,4 +101,10 @@ export function checkSlingshot(w) {
             flybys.delete(key);
         }
     }
+}
+
+export function resetLog() {
+    found = [];
+    try { localStorage.removeItem(KEY); } catch { /* nothing to remove */ }
+    render();
 }

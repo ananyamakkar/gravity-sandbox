@@ -6,7 +6,7 @@ import { orbitalElements, sampleOrbit, findDominant, AU_YR_TO_KMS } from './orbi
 import { loadPreset } from './presets.js';
 import { encodeScene, decodeScene } from './share.js';
 import { findRocheBreak } from './roche.js';
-import { discover, checkOrbits, checkSlingshot } from './discover.js';
+import { discover, checkOrbits, checkSlingshot, resetLog } from './discover.js';
 import { play, getVolume, setVolume } from './sound.js';
 
 
@@ -1227,6 +1227,40 @@ for (const [kind, text] of [['sfx', 'Sound effects'], ['music', 'Music']]) {
     label.append(text, slider);
     drawer.append(label);
 }
+
+// ---- Preferences ----
+function addToggle(text, key, flag, onWhenChecked) {
+    const label = document.createElement('label');
+    label.className = 'check';
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    let saved = null;
+    try { saved = localStorage.getItem(key); } catch { /* use default */ }
+    window[flag] = saved === '1';
+    box.checked = onWhenChecked ? window[flag] : !window[flag];
+    box.addEventListener('change', () => {
+        window[flag] = onWhenChecked ? box.checked : !box.checked;
+        try { localStorage.setItem(key, window[flag] ? '1' : '0'); } catch { /* not saved */ }
+    });
+    label.append(box, ' ' + text);
+    drawer.append(label);
+}
+addToggle('Discovery pop-ups', 'tenebris-nopopups', 'noPopups', false);
+addToggle('Reduce motion', 'tenebris-calm', 'calm', true);
+
+function addButton(text, action) {
+    const button = document.createElement('button');
+    button.textContent = text;
+    button.addEventListener('click', action);
+    drawer.append(button);
+}
+addButton('Full screen', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen?.();
+});
+addButton('Reset Star Log', () => {
+    if (confirm('Erase all your discoveries?')) resetLog();
+});
 
 // ---- Main loop ----
 let last = performance.now();

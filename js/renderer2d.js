@@ -2,6 +2,8 @@ import { project, viewMatrix } from './camera.js';
 import { mulMat, mulMatVec } from './vec3.js';
 import { findDominant } from './orbits.js';
 
+const clock = () => (window.calm ? 0 : performance.now());   // frozen when "Reduce motion" is on
+
 export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d');
   let width = 0, height = 0;
@@ -141,7 +143,7 @@ function drawNebula(cam) {
     ctx.save();
     ctx.lineCap = 'round';
     ctx.setLineDash([0.1, major ? 7 : 11]);
-    ctx.lineDashOffset = -performance.now() / 250;
+    ctx.lineDashOffset = -clock() / 250;
     ctx.strokeStyle = major ? 'rgba(224, 150, 47, 0.55)' : 'rgba(150, 125, 180, 0.45)';
     ctx.lineWidth = major ? 3 : 2;
     ctx.stroke();
@@ -177,7 +179,7 @@ function drawNebula(cam) {
   const puffs = [makePuff('125, 60, 105'), makePuff('190, 105, 45'), makePuff('60, 80, 130')];
 
   function drawGrid(cam) {
-    const turn = performance.now() / 40000;
+    const turn = clock() / 40000;
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
 
@@ -324,7 +326,7 @@ function drawNebula(cam) {
 
     // twinkling sparkles near the head
     if (f > 0.6) {
-      const t = performance.now() / 150 + f * 40;
+      const t = clock() / 150 + f * 40;
       ctx.fillStyle = `rgba(255, 235, 190, ${Math.max(0, Math.sin(t)) * f * fade})`;
       ctx.fillRect(p.x + Math.sin(f * 91) * 7, p.y + Math.cos(f * 57) * 7, 2.5, 2.5);
     }
@@ -582,7 +584,7 @@ function drawNebula(cam) {
   function drawSurface(p, r, seed, colors, count, size) {
     if (r < 4) return;                       // too small to see
     const rand = (n) => { const x = Math.sin(seed * 9973 + n * 78.233) * 43758.5453; return x - Math.floor(x); };
-    const spin = performance.now() / 6000;
+    const spin = clock() / 6000;
 
     ctx.save();
     ctx.beginPath();
@@ -605,7 +607,7 @@ function drawNebula(cam) {
 
 function drawStar(p, mass, r, f, override = null) {
     const [cr, cg, cb] = override || starColor(mass);
-    const pulse = 1 + 0.06 * Math.sin(performance.now() / 600 + mass * 10);
+    const pulse = 1 + 0.06 * Math.sin(clock() / 600 + mass * 10);
     const halo = r * 6 * pulse;
     ctx.globalCompositeOperation = 'lighter';
 
