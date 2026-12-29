@@ -250,9 +250,30 @@ function drawNebula(cam) {
   // Strokes the path built so far in one draw call, then starts a fresh path.
   // f = how far along the trail we are (0 = oldest, 1 = newest): controls fade and thickness.
   function strokeChunk(cam, p, f, c) {
-    ctx.strokeStyle = `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${Math.pow(f, 2) * 0.9 * fog(cam, p)})`;
-    ctx.lineWidth = 0.5 + f * 2.5;
+    const fade = fog(cam, p);
+    const plum = [125, 60, 105];                 // colour of the old end of the tail
+    const mix = c.map((v, i) => Math.round(plum[i] + (v - plum[i]) * f));
+    const rgba = (a) => `rgba(${mix[0]}, ${mix[1]}, ${mix[2]}, ${a * fade})`;
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    ctx.strokeStyle = rgba(0.22 * f);            // soft wide glow
+    ctx.lineWidth = 2 + f * 10;
     ctx.stroke();
+
+    ctx.strokeStyle = rgba(0.95 * f);            // bright thin core
+    ctx.lineWidth = 0.5 + f * 2;
+    ctx.stroke();
+
+    // twinkling sparkles near the head
+    if (f > 0.6) {
+      const t = performance.now() / 150 + f * 40;
+      ctx.fillStyle = `rgba(255, 235, 190, ${Math.max(0, Math.sin(t)) * f * fade})`;
+      ctx.fillRect(p.x + Math.sin(f * 91) * 7, p.y + Math.cos(f * 57) * 7, 2.5, 2.5);
+    }
+
+    ctx.restore();
     ctx.beginPath();
   }
 
