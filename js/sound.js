@@ -2,6 +2,9 @@ let ctx = null;
 let muted = false;
 let last = {};
 
+const SFX_VOLUME = 0.2;
+const MUSIC_VOLUME = 0.12;
+
 // [start pitch, end pitch, seconds, wave shape]
 const SOUNDS = {
     click:     [[600, 600, 0.05, 'square']],
@@ -26,7 +29,7 @@ export function play(name) {
         osc.type = type;
         osc.frequency.setValueAtTime(from, t);
         osc.frequency.exponentialRampToValueAtTime(to, t + length);
-        vol.gain.setValueAtTime(0.08, t);
+        vol.gain.setValueAtTime(SFX_VOLUME, t);
         vol.gain.exponentialRampToValueAtTime(0.001, t + length);
         osc.connect(vol).connect(ctx.destination);
         osc.start(t);
@@ -38,7 +41,7 @@ export function play(name) {
 export function toggleMute() {
     muted = !muted;
     if (muted) music.pause();
-    else music.play().catch(() => {});
+    else startMusic();
     return muted;
 }
 
@@ -48,11 +51,27 @@ document.addEventListener('click', (e) => {
 });
 
 // ---- Background music ----
-const music = new Audio('audio/title.mp3');
-music.loop = true;
-music.volume = 0.3;   // quieter than the effects
+const titleMusic = new Audio('audio/title.mp3');
+const gameMusic = new Audio('audio/game.mp3');
+for (const track of [titleMusic, gameMusic]) {
+    track.loop = true;
+    track.volume = MUSIC_VOLUME;
+}
+let music = titleMusic;   // the track that should be playing now
+
+function startMusic() {
+    if (!muted && music.paused) music.play().catch(() => {});
+}
+
+// the title screen is added to and removed from <body>, so watch for that
+new MutationObserver(() => {
+    const next = document.getElementById('title') ? titleMusic : gameMusic;
+    if (next === music) return;
+    music.pause();
+    music = next;
+    music.currentTime = 0;   // start the new track from the beginning
+    startMusic();
+}).observe(document.body, { childList: true });
 
 // browsers only allow sound after the player clicks something
-document.addEventListener('pointerdown', () => {
-    if (!muted && music.paused) music.play().catch(() => {});
-});
+document.addEventListener('pointerdown', startMusic);
