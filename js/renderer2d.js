@@ -473,6 +473,33 @@ function drawNebula(cam) {
       }
     }
     ctx.globalCompositeOperation = 'source-over';
+        drawSurface(p, r, mass, ['rgba(180,70,10,0.4)', 'rgba(255,255,255,0.35)'], 18, 0.14);
+  }
+
+
+  // ---- Surface details that spin with the body ----
+  function drawSurface(p, r, seed, colors, count, size) {
+    if (r < 4) return;                       // too small to see
+    const rand = (n) => { const x = Math.sin(seed * 9973 + n * 78.233) * 43758.5453; return x - Math.floor(x); };
+    const spin = performance.now() / 6000;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.clip();                              // keep everything inside the sphere
+    for (let k = 0; k < count; k++) {
+      const lon = rand(k) * Math.PI * 2 + spin;
+      const lat = (rand(k + 50) - 0.5) * 2.2;
+      const front = Math.cos(lon);
+      if (front <= 0.05) continue;           // on the far side
+      const s = r * size * (0.5 + rand(k + 100));
+      ctx.fillStyle = colors[k % colors.length];
+      ctx.beginPath();
+      ctx.ellipse(p.x + r * Math.cos(lat) * Math.sin(lon), p.y + r * Math.sin(lat),
+                  s * front, s * 0.75, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
 function drawStar(p, mass, r, f, override = null) {
@@ -605,6 +632,33 @@ function drawStar(p, mass, r, f, override = null) {
       }
       ctx.restore();
     }
+
+    if (!isGiant && m > ROCKY_MASS) {        // Earth-like
+      drawSurface(p, r, m, ['rgba(70,160,80,0.9)', 'rgba(150,130,70,0.85)'], 14, 0.3);
+      drawSurface(p, r, m + 1, ['rgba(255,255,255,0.45)'], 9, 0.22);    // clouds
+      ctx.save();
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.clip();
+      ctx.fillStyle = 'rgba(245,250,255,0.85)';                          // ice caps
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y - r, r * 0.6, r * 0.25, 0, 0, Math.PI * 2);
+      ctx.ellipse(p.x, p.y + r, r * 0.5, r * 0.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else if (!isGiant) {                   // moons and rocks: craters
+      drawSurface(p, r, m, ['rgba(60,45,40,0.55)', 'rgba(230,215,200,0.3)'], 16, 0.18);
+    } else {                                 // gas giant: storms
+      drawSurface(p, r, m, ['rgba(190,70,40,0.85)'], 3, 0.2);
+    }
+
+    // shade the side facing away from the star, details included
+    const night = ctx.createRadialGradient(hx, hy, r * 0.4, hx, hy, r * 1.7);
+    night.addColorStop(0, 'rgba(5,10,30,0)');
+    night.addColorStop(1, 'rgba(5,10,30,0.85)');
+    ctx.fillStyle = night;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.fill();
+
 
     // Ring: front half (in front of the planet)
     if (hasRings) {

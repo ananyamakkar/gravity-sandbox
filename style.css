@@ -403,3 +403,4 @@ input { accent-color: #ff9f43; }
   border: 4px solid #f4e9c8; box-shadow: 4px 4px 0 #000; cursor: pointer; }
 #title button:active { transform: translate(4px, 4px); box-shadow: none; }
 #title p { max-width: 420px; }
+
