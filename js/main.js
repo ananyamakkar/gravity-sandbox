@@ -7,7 +7,7 @@ import { loadPreset } from './presets.js';
 import { encodeScene, decodeScene } from './share.js';
 import { findRocheBreak } from './roche.js';
 import { discover, checkOrbits, checkSlingshot } from './discover.js';
-import { play, toggleMute } from './sound.js';
+import { play, getVolume, setVolume } from './sound.js';
 
 
 const canvas = document.getElementById('view');
@@ -1054,7 +1054,7 @@ gearBtn.id = 'btn-gear';
 $('toolbar').append(gearBtn, drawer);
 
 function showReadouts() {
-    $('cons').hidden = drawer.hidden || !advanced.open;
+    $('cons').hidden = !advanced.open;
 }
 gearBtn.addEventListener('click', () => {
     drawer.hidden = !drawer.hidden;
@@ -1175,17 +1175,6 @@ homeBtn.addEventListener('click', () => {
     document.body.append(title);                         // show the title screen
 });
 
-// ---- Mute button ----
-const muteBtn = document.createElement('button');
-muteBtn.id = 'btn-mute';
-muteBtn.dataset.tip = 'Sound on';
-muteBtn.setAttribute('aria-label', 'Mute or unmute');
-corner.append(muteBtn);
-muteBtn.addEventListener('click', () => {
-    const off = toggleMute();
-    muteBtn.classList.toggle('off', off);
-    muteBtn.dataset.tip = off ? 'Sound off' : 'Sound on';
-});
 
 // ---- Pause and restart as icons under the clock ----
 const controls = document.createElement('div');
@@ -1210,6 +1199,34 @@ const panelTitle = document.createElement('h2');
 panelTitle.id = 'panel-title';
 panelTitle.textContent = 'Control Panel';
 document.getElementById('toolbar').prepend(panelTitle);
+
+// ---- Launch and View move into the Control Panel ----
+const launchBox = document.getElementById('height').closest('details');
+const viewBox = document.getElementById('btn-top').closest('details');
+launchBox.querySelector('summary').textContent = 'Launch conditions';
+viewBox.querySelector('summary').textContent = 'Adjust view';
+launchBox.name = viewBox.name = 'panel';     // one open at a time
+document.getElementById('toolbar').append(launchBox, viewBox);
+
+// ---- Display moves in above Launch settings ----
+const displayBox = document.getElementById('trail').closest('details');
+displayBox.name = 'panel';                       // one open at a time
+document.getElementById('toolbar').insertBefore(displayBox, launchBox);
+
+// ---- Advanced moves to the Control Panel; Settings holds preferences ----
+advanced.name = 'panel';
+document.getElementById('toolbar').append(advanced);
+drawer.replaceChildren();
+
+for (const [kind, text] of [['sfx', 'Sound effects'], ['music', 'Music']]) {
+    const label = document.createElement('label');
+    const slider = document.createElement('input');
+    Object.assign(slider, { type: 'range', min: 0, max: 1, step: 0.05 });
+    slider.value = getVolume(kind);
+    slider.addEventListener('input', () => setVolume(kind, Number(slider.value)));
+    label.append(text, slider);
+    drawer.append(label);
+}
 
 // ---- Main loop ----
 let last = performance.now();

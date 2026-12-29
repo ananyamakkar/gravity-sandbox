@@ -1,9 +1,11 @@
 let ctx = null;
-let muted = false;
 let last = {};
-
 const SFX_VOLUME = 0.2;
 const MUSIC_VOLUME = 0.12;
+
+// player's sliders, from 0 to 1
+const prefs = { sfx: 1, music: 1 };
+try { Object.assign(prefs, JSON.parse(localStorage.getItem('tenebris-sound'))); } catch { /* use defaults */ }
 
 // [start pitch, end pitch, seconds, wave shape]
 const SOUNDS = {
@@ -17,7 +19,7 @@ const SOUNDS = {
 
 export function play(name) {
     const now = performance.now();
-    if (muted || now - (last[name] || 0) < 80) return;   // avoid a noisy pile-up
+    if (!prefs.sfx || now - (last[name] || 0) < 80) return;
     last[name] = now;
     ctx ||= new AudioContext();
     ctx.resume();
@@ -29,7 +31,7 @@ export function play(name) {
         osc.type = type;
         osc.frequency.setValueAtTime(from, t);
         osc.frequency.exponentialRampToValueAtTime(to, t + length);
-        vol.gain.setValueAtTime(SFX_VOLUME, t);
+        vol.gain.setValueAtTime(SFX_VOLUME * prefs.sfx, t);
         vol.gain.exponentialRampToValueAtTime(0.001, t + length);
         osc.connect(vol).connect(ctx.destination);
         osc.start(t);
@@ -38,40 +40,42 @@ export function play(name) {
     }
 }
 
-export function toggleMute() {
-    muted = !muted;
-    if (muted) music.pause();
-    else startMusic();
-    return muted;
-}
-
-// every button clicks
-document.addEventListener('click', (e) => {
-    if (e.target.closest('button')) play('click');
-});
-
 // ---- Background music ----
 const titleMusic = new Audio('audio/title.mp3');
 const gameMusic = new Audio('audio/game.mp3');
 for (const track of [titleMusic, gameMusic]) {
     track.loop = true;
-    track.volume = MUSIC_VOLUME;
+    track.volume = MUSIC_VOLUME * prefs.music;
 }
-let music = titleMusic;   // the track that should be playing now
+let music = titleMusic;
 
 function startMusic() {
-    if (!muted && music.paused) music.play().catch(() => {});
+    if (prefs.music && music.paused) music.play().catch(() => {});
 }
 
-// the title screen is added to and removed from <body>, so watch for that
+export const getVolume = (kind) => prefs[kind];
+
+export function setVolume(kind, value) {
+    prefs[kind] = value;
+    try { localStorage.setItem('tenebris-sound', JSON.stringify(prefs)); } catch { /* not saved */ }
+    if (kind === 'music') {
+        titleMusic.volume = gameMusic.volume = MUSIC_VOLUME * value;
+        if (value) startMusic();
+        else music.pause();
+    }
+}
+
+document.addEventListener('click', (e) => {
+    if (e.target.closest('button')) play('click');
+});
+
 new MutationObserver(() => {
     const next = document.getElementById('title') ? titleMusic : gameMusic;
     if (next === music) return;
     music.pause();
     music = next;
-    music.currentTime = 0;   // start the new track from the beginning
+    music.currentTime = 0;
     startMusic();
 }).observe(document.body, { childList: true });
 
-// browsers only allow sound after the player clicks something
 document.addEventListener('pointerdown', startMusic);

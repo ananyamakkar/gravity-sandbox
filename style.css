@@ -536,4 +536,13 @@ input { accent-color: #d98a2b; }
 #btn-restart { --icon: url('https://cdn.jsdelivr.net/npm/pixelarticons@2.4.2/svg/reload.svg'); }
 
 #panel-title { margin: 0; padding-bottom: 10px; font-size: 13px;
-text-align: center; color: #e0962f; border-bottom: 3px solid #7d7a80; }
+  text-align: center; color: #e0962f; border-bottom: 3px solid #7d7a80; }
+
+#toolbar summary { cursor: pointer; color: #e0962f; padding: 6px 0;
+  font: 10px 'Press Start 2P', monospace; }
+#toolbar details { flex-shrink: 0; }
+#toolbar details[open] { display: flex; flex-direction: column; gap: 10px; }
+#toolbar { max-height: calc(100vh - 40px); overflow-y: auto; }
+
+#toolbar details label { display: flex; flex-direction: column; flex-shrink: 0; gap: 6px; }
+#toolbar details label.check { flex-direction: row; align-items: center; }
