@@ -705,6 +705,23 @@ canvas.addEventListener('pointermove', (e) => {
                 const vel = launchVelocity(aim.start, p);
                 aim.path = predictPath(w, aim.start, vel, launchMass, Math.round(previewYears / 0.002), 0.002, followIdx);
                 aim.plane = aimPlane(aim.start, vel);
+                // guess the outcome, judged against the heaviest body
+let s = 0;
+for (let i = 1; i < w.n; i++) if (w.mass[i] > w.mass[s]) s = i;
+const rel = [aim.start[0] - w.px[s], aim.start[1] - w.py[s], aim.start[2] - w.pz[s]];
+const v = [vel[0] - w.vx[s], vel[1] - w.vy[s], vel[2] - w.vz[s]];
+const r = Math.hypot(...rel), speedNow = Math.hypot(...v), mu = 39.478 * w.mass[s];
+const energy = speedNow * speedNow / 2 - mu / r;
+const h = Math.hypot(rel[1] * v[2] - rel[2] * v[1], rel[2] * v[0] - rel[0] * v[2],
+                     rel[0] * v[1] - rel[1] * v[0]);
+const ecc = Math.sqrt(Math.max(0, 1 + 2 * energy * h * h / (mu * mu)));
+const closest = h * h / (mu * (1 + ecc));
+const inward = rel[0] * v[0] + rel[1] * v[1] + rel[2] * v[2] < 0;
+const hit = (trueScale ? 1 : COLLISION_SCALE) * (w.radius[s] + radiusFromMass(launchMass));
+
+aim.verdict = closest < hit && (energy < 0 || inward) ? 'CRASH!'
+            : energy >= 0 ? 'ESCAPE!' : 'ORBIT!';
+aim.power = Math.min(1, speedNow / (1.6 * Math.sqrt(mu / r)));
             }
         }
     } else if (mode === 'move' && moveIdx >= 0 && moveIdx < w.n) {

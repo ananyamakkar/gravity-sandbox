@@ -430,6 +430,31 @@ function drawNebula(cam) {
     ctx.arc(a.x, a.y, 4, 0, Math.PI * 2);
     ctx.fill();
 
+
+    // outcome label with a matching power meter directly under it
+    if (aim.verdict) {
+      const x = b.x + 18, y = b.y - 20;
+      const bar = aim.power < 0.4 ? '#b8b8be' : aim.power < 0.8 ? '#e0962f' : '#c4472b';
+
+      ctx.save();
+      ctx.textAlign = 'left';
+      ctx.font = "12px 'Press Start 2P', monospace";
+      ctx.fillStyle = aim.verdict === 'CRASH!' ? '#e0664a'
+                    : aim.verdict === 'ESCAPE!' ? '#9cc4dc' : '#f0b253';
+      ctx.fillText(aim.verdict, x, y);
+      const wide = ctx.measureText(aim.verdict).width;   // same width as the word
+
+      ctx.fillStyle = '#15121b';
+      ctx.fillRect(x, y + 10, wide, 10);
+      ctx.fillStyle = bar;
+      ctx.fillRect(x + 2, y + 12, (wide - 4) * aim.power, 6);
+      ctx.strokeStyle = '#7d7a80';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, y + 10, wide, 10);
+      ctx.restore();
+    }
+    
+
     if (aim.path) {
       ctx.strokeStyle = 'rgba(190, 190, 196, 0.65)';
       ctx.lineWidth = 1.5;
