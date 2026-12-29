@@ -1136,6 +1136,20 @@ for (const btn of icons) {
     }).observe(btn, { childList: true });
 }
 
+// ---- Home button ----
+const homeBtn = document.createElement('button');
+homeBtn.id = 'btn-home';
+homeBtn.dataset.tip = 'Home';
+homeBtn.setAttribute('aria-label', 'Home');
+corner.prepend(homeBtn);
+
+homeBtn.addEventListener('click', () => {
+    drawer.hidden = true;
+    showReadouts();
+    history.replaceState(null, '', location.pathname);   // forget any share link
+    document.body.append(title);                         // show the title screen
+});
+
 // ---- Main loop ----
 let last = performance.now();
 let acc = 0;
