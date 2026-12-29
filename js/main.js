@@ -1028,7 +1028,8 @@ drawer.append(
 document.querySelector('#toolbar .sec-title').remove();
 
 const gearBtn = document.createElement('button');
-gearBtn.textContent = '⚙ Settings';
+gearBtn.textContent = 'Settings';
+gearBtn.id = 'btn-gear';
 $('toolbar').append(gearBtn, drawer);
 
 function showReadouts() {

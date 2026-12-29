@@ -311,3 +311,22 @@ input { accent-color: #ff9f43; }
   font: 10px 'Press Start 2P', monospace;
   padding: 6px 0;
 }
+
+/* ---- Pixel icons (Pixelarticons) ---- */
+#btn-shot::before, #btn-share::before, #btn-save::before,
+#btn-load::before, #btn-gear::before {
+  content: '';
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  margin-right: 6px;
+  vertical-align: middle;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+#btn-shot  { --icon: url('https://cdn.jsdelivr.net/npm/pixelarticons@2.4.2/svg/camera.svg'); }
+#btn-share { --icon: url('https://cdn.jsdelivr.net/npm/pixelarticons@2.4.2/svg/link.svg'); }
+#btn-save  { --icon: url('https://cdn.jsdelivr.net/npm/pixelarticons@2.4.2/svg/save.svg'); }
+#btn-load  { --icon: url('https://cdn.jsdelivr.net/npm/pixelarticons@2.4.2/svg/folder.svg'); }
+#btn-gear  { --icon: url('https://cdn.jsdelivr.net/npm/pixelarticons@2.4.2/svg/settings-cog.svg'); }
