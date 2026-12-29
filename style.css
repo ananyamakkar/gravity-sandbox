@@ -447,3 +447,16 @@ input { accent-color: #d98a2b; }
 #btn-play, #t-play { border-color: #d98a2b !important; }
 #btn-restart { border-color: #a8472b !important; }
 #btn-gear, #t-help { border-color: #5a8db0 !important; }
+
+#help { position: fixed; inset: 0; z-index: 40; display: flex;
+  align-items: center; justify-content: center; padding: 16px;
+  background: rgba(0, 0, 0, 0.75); }
+#help[hidden] { display: none; }
+.help-box { max-width: 560px; max-height: 85vh; overflow-y: auto; padding: 20px;
+  background: #15121b; color: #e3d9bd; border: 4px solid #7d7a80;
+  box-shadow: 6px 6px 0 #000; }
+.help-box h2, .help-box h3 { color: #e0962f; }
+.help-box h3 { margin: 16px 0 4px; }
+.help-box p { margin: 0; }
+.help-box button { display: block; margin: 18px auto 0; padding: 10px 20px;
+  background: #d98a2b; color: #08070b; border: 3px solid #e3d9bd; cursor: pointer; }

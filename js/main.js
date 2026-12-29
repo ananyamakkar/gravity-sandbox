@@ -1059,8 +1059,7 @@ title.innerHTML = `
   <button id="t-play">Play</button>
   <button id="t-log">Star Log</button>
   <button id="t-help">How to play</button>
-  <p id="t-text" hidden>Drag to launch a body. Right-drag to rotate, scroll to zoom.
-  Experiment to discover all 10 entries in your Star Log!</p>`;
+</div>`;
 document.body.append(title);
 
 document.getElementById('t-play').addEventListener('click', () => {
@@ -1072,10 +1071,34 @@ document.getElementById('t-play').addEventListener('click', () => {
 document.getElementById('t-log').addEventListener('click', () => {
     document.getElementById('starlog').hidden = false;
 });
-document.getElementById('t-help').addEventListener('click', () => {
-    const text = document.getElementById('t-text');
-    text.hidden = !text.hidden;
-});
+const help = document.createElement('div');
+help.id = 'help';
+help.hidden = true;
+help.innerHTML = `
+  <div class="help-box">
+    <h2>HOW TO PLAY</h2>
+    <h3>Your goal</h3>
+    <p>Experiment with gravity and unlock all 10 entries in your Star Log.</p>
+    <h3>Launch a body</h3>
+    <p>Pick a type and mass on the left. Press on empty space, drag, and release.
+       It flies opposite to your drag, like a slingshot. A longer drag means more speed.
+       The dashed line shows where it will go.</p>
+    <h3>Tools (bottom bar)</h3>
+    <p><b>Launch:</b> create bodies.<br><b>Select:</b> click a body to see its details.<br>
+       <b>Move:</b> drag a body somewhere else.<br><b>Delete:</b> click a body to remove it.</p>
+    <h3>Mouse and keyboard</h3>
+    <p>Scroll to zoom. Right-drag to rotate. Shift+drag to move the view. Space to pause.</p>
+    <h3>Touchscreen</h3>
+    <p>One finger uses your tool. Pinch to zoom. Drag two fingers to rotate.</p>
+    <h3>Tips</h3>
+    <p>For an orbit, launch sideways to the Sun, not towards it. Tilt the launch with
+       Inclination. Stuck? Locked Star Log cards give you hints.</p>
+    <button id="help-close">Got it!</button>
+  </div>`;
+document.body.append(help);
+
+document.getElementById('t-help').addEventListener('click', () => { help.hidden = false; });
+document.getElementById('help-close').addEventListener('click', () => { help.hidden = true; });
 if (location.hash) title.remove();   // share links open straight into the scene
 
 // ---- Keep the Sun fixed in the centre ----
