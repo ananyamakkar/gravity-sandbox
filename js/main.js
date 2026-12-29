@@ -1051,6 +1051,33 @@ setInterval(() => { if (!paused) checkOrbits(w, orbitalElements); }, 500);
 
 setInterval(() => { if (!paused) checkSlingshot(w); }, 100);
 
+// ---- Title screen ----
+const title = document.createElement('div');
+title.id = 'title';
+title.innerHTML = `
+  <h1>GRAVITY SANDBOX</h1>
+  <button id="t-play">Play</button>
+  <button id="t-log">Star Log</button>
+  <button id="t-help">How to play</button>
+  <p id="t-text" hidden>Drag to launch a body. Right-drag to rotate, scroll to zoom.
+  Experiment to discover all 10 entries in your Star Log!</p>`;
+document.body.append(title);
+
+document.getElementById('t-play').addEventListener('click', () => {
+    const preset = document.getElementById('preset');
+    preset.value = 'empty';
+    preset.dispatchEvent(new Event('change'));
+    title.remove();
+});
+document.getElementById('t-log').addEventListener('click', () => {
+    document.getElementById('starlog').hidden = false;
+});
+document.getElementById('t-help').addEventListener('click', () => {
+    const text = document.getElementById('t-text');
+    text.hidden = !text.hidden;
+});
+if (location.hash) title.remove();   // share links open straight into the scene
+
 // ---- Main loop ----
 let last = performance.now();
 let acc = 0;
