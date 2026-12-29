@@ -302,3 +302,12 @@ button { font-size: 9px; line-height: 1.6; }
 
 #info h3, #cons h3, #edit h3 { color: #ff9f43; }
 input { accent-color: #ff9f43; }
+
+#drawer, #drawer details[open] { display: flex; flex-direction: column; gap: 10px; }
+#drawer[hidden], #cons[hidden] { display: none; }
+#drawer summary {
+  cursor: pointer;
+  color: #ff9f43;
+  font: 10px 'Press Start 2P', monospace;
+  padding: 6px 0;
+}

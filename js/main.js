@@ -981,6 +981,66 @@ document.getElementById('btn-flatten').addEventListener('click', () => {
     resetBaseline();
 });
 
+// ---- Settings menu with fold-out categories ----
+const $ = (id) => document.getElementById(id);
+const field = (id) => $(id).closest('label');
+
+function buttonRow(...ids) {
+    const row = document.createElement('div');
+    row.className = 'btn-row';
+    row.append(...ids.map($));
+    return row;
+}
+
+function section(title, items) {
+    const box = document.createElement('details');
+    box.name = 'settings';              // only one stays open at a time
+    const head = document.createElement('summary');
+    head.textContent = title;
+    box.append(head, ...items);
+    return box;
+}
+
+const drawer = document.createElement('div');
+drawer.id = 'drawer';
+drawer.hidden = true;
+
+const advanced = section('Advanced', [
+    field('preset'),
+    buttonRow('btn-step', 'btn-rev', 'btn-zero', 'btn-flatten'),
+    ...['method', 'adaptive', 'soft', 'collide', 'relativity', 'roche', 'autozero',
+        'ov-vel', 'ov-acc', 'ov-hill', 'ov-hz', 'ov-plane', 'ov-field'].map(field),
+]);
+
+drawer.append(
+    section('Launch', ['height', 'gain', 'preview'].map(field)),
+    section('View', [
+        buttonRow('btn-top', 'btn-side', 'btn-bottom', 'btn-reset',
+                  'btn-ortho', 'btn-scale', 'btn-follow'),
+        field('auto-rotate'), $('scale-note'),
+    ]),
+    section('Display', ['trail', 'ov-com', 'ov-scale', 'ov-gizmo',
+                        'ov-edge', 'ov-nebula'].map(field)),
+    section('Save & Share', [buttonRow('btn-save', 'btn-load', 'btn-share', 'btn-shot')]),
+    advanced,
+);
+
+document.querySelector('#toolbar .sec-title').remove();
+
+const gearBtn = document.createElement('button');
+gearBtn.textContent = '⚙ Settings';
+$('toolbar').append(gearBtn, drawer);
+
+function showReadouts() {
+    $('cons').hidden = drawer.hidden || !advanced.open;
+}
+gearBtn.addEventListener('click', () => {
+    drawer.hidden = !drawer.hidden;
+    showReadouts();
+});
+advanced.addEventListener('toggle', showReadouts);
+showReadouts();
+
 // ---- Main loop ----
 let last = performance.now();
 let acc = 0;
