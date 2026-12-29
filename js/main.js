@@ -6,6 +6,7 @@ import { orbitalElements, sampleOrbit, findDominant, AU_YR_TO_KMS } from './orbi
 import { loadPreset } from './presets.js';
 import { encodeScene, decodeScene } from './share.js';
 import { findRocheBreak } from './roche.js';
+import { discover } from './discover.js';
 
 
 const canvas = document.getElementById('view');
@@ -1067,6 +1068,7 @@ function runCollisions() {
         const hit = findRocheBreak(w, trueScale ? 1 : COLLISION_SCALE);
         if (hit) {
             deleteBody(hit.index);
+                     discover('torn');
             for (const piece of hit.pieces) addBody(w, piece);
             computeAccelerations(w);
             resetBaseline();
@@ -1076,6 +1078,7 @@ function runCollisions() {
     if (events.length > 0) {
         for (const ev of events) {
             flashes.push(ev);
+                        discover(ev.bounce ? 'bounce' : 'collision');
 
             lostE += ev.dE;                 // ledger for both merges and bounces
             lostL[0] += ev.dL[0];

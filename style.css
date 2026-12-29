@@ -373,3 +373,11 @@ input { accent-color: #ff9f43; }
 [data-tool="select"] { --icon: url('https://cdn.jsdelivr.net/npm/pixelarticons@2.4.2/svg/cursor-minimal.svg'); }
 [data-tool="move"]   { --icon: url('https://cdn.jsdelivr.net/npm/pixelarticons@2.4.2/svg/move.svg'); }
 [data-tool="delete"] { --icon: url('https://cdn.jsdelivr.net/npm/pixelarticons@2.4.2/svg/trash.svg'); }
+
+#cards { position: fixed; top: 52px; left: 50%; transform: translateX(-50%);
+  width: min(320px, 90vw); display: flex; flex-direction: column; gap: 10px;
+  pointer-events: none; z-index: 20; }
+.card { padding: 10px 14px; background: #141b3c; color: #f4e9c8;
+  border: 4px solid #ff9f43; box-shadow: 6px 6px 0 #000; text-align: center; }
+.card h3 { margin: 0 0 8px; color: #ff9f43; }
+.card p { margin: 6px 0 0; }
