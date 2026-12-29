@@ -460,3 +460,46 @@ input { accent-color: #d98a2b; }
 .help-box p { margin: 0; }
 .help-box button { display: block; margin: 18px auto 0; padding: 10px 20px;
   background: #d98a2b; color: #08070b; border: 3px solid #e3d9bd; cursor: pointer; }
+
+  #btn-gear, #btn-log { position: fixed; right: 12px; width: 170px; padding: 10px; }
+#btn-gear { bottom: 12px; z-index: 15; background: #2a2432; color: #e3d9bd;
+  border: 3px solid #5a8db0; box-shadow: 3px 3px 0 #000; cursor: pointer; }
+#btn-log { bottom: 64px; }
+
+#drawer { position: fixed; right: 12px; bottom: 120px; z-index: 20;
+  width: 260px; max-height: 60vh; overflow-y: auto; box-sizing: border-box;
+  padding: 12px; background: #15121b; color: #e3d9bd;
+  border: 4px solid #7d7a80; box-shadow: 6px 6px 0 #000; }
+#drawer label { display: flex; flex-direction: column; flex-shrink: 0; gap: 6px; }
+#drawer label.check { flex-direction: row; align-items: center; }
+#drawer button, #drawer select { background: #2a2432; color: #e3d9bd;
+  border: 3px solid #7d7a80; padding: 6px 8px; cursor: pointer; }
+
+#cons { right: 290px; }
+
+@media (max-width: 700px) {
+  #btn-gear { bottom: 110px; }
+  #btn-log { bottom: 162px; }
+  #drawer { bottom: 214px; max-height: 45vh; }
+}
+
+#corner { position: fixed; top: 12px; right: 12px; z-index: 15;
+  display: flex; flex-direction: column; gap: 10px; }
+#corner button { position: relative; width: 48px; height: 48px; padding: 0;
+  font-size: 0 !important; background: #2a2432; color: #e3d9bd;
+  border: 3px solid #7d7a80; box-shadow: 3px 3px 0 #000; cursor: pointer; }
+#corner button::before { margin: 0; }
+#corner button::after { content: attr(data-tip); position: absolute;
+  right: 58px; top: 50%; transform: translateY(-50%); display: none;
+  padding: 6px 8px; font-size: 9px; white-space: nowrap;
+  background: #15121b; color: #e3d9bd; border: 3px solid #7d7a80; }
+#corner button:hover::after, #corner button.show::after { display: block; }
+
+#info { right: 76px; }
+#edit { right: 360px; }
+
+@media (max-width: 700px) {
+  #corner { top: 60px; }
+  #info { right: 8px; }
+  #edit { right: 8px; }
+}

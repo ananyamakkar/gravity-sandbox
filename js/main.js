@@ -1112,6 +1112,30 @@ function pinSun() {
     w.vx[sun] = w.vy[sun] = w.vz[sun] = 0;
 }
 
+// ---- Settings lives in the bottom-right corner ----
+document.body.append(gearBtn, drawer);
+
+// ---- Icon buttons in the top-right corner ----
+const corner = document.createElement('div');
+corner.id = 'corner';
+const icons = ['btn-shot', 'btn-share', 'btn-save', 'btn-load']
+    .map((id) => document.getElementById(id));
+const oldSection = icons[0].closest('details');
+corner.append(...icons);
+oldSection.remove();                 // no more "Save & Share" category
+document.body.append(corner);
+
+for (const btn of icons) {
+    const name = btn.textContent;
+    btn.dataset.tip = name;
+    btn.setAttribute('aria-label', name);
+    // show messages like "Saved!" or "Copied!" next to the icon
+    new MutationObserver(() => {
+        btn.dataset.tip = btn.textContent;
+        btn.classList.toggle('show', btn.textContent !== name);
+    }).observe(btn, { childList: true });
+}
+
 // ---- Main loop ----
 let last = performance.now();
 let acc = 0;
