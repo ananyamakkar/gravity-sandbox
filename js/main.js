@@ -1078,6 +1078,17 @@ document.getElementById('t-help').addEventListener('click', () => {
 });
 if (location.hash) title.remove();   // share links open straight into the scene
 
+// ---- Keep the Sun fixed in the centre ----
+function pinSun() {
+    let sun = -1, stars = 0;
+    for (let i = 0; i < w.n; i++) {
+        if (w.mass[i] > 0.05) { sun = i; stars++; }
+    }
+    if (stars !== 1) return;          // binary stars still need to move
+    w.px[sun] = w.py[sun] = w.pz[sun] = 0;
+    w.vx[sun] = w.vy[sun] = w.vz[sun] = 0;
+}
+
 // ---- Main loop ----
 let last = performance.now();
 let acc = 0;
@@ -1130,6 +1141,7 @@ function runCollisions() {
 
 
 function frame(now) {
+    pinSun();
     const real = Math.min((now - last) / 1000, 0.1);
     last = now;
     // the simulation holds still while a body is being dragged with the Move tool
@@ -1143,6 +1155,7 @@ function frame(now) {
 
     if (stepOnce && mode !== 'move') {
         step(w, dir * stepDt(), method);
+        pinSun();
         renderer.recordTrails(w);
         if (!reversed) runCollisions();
         stepOnce = false;
@@ -1153,6 +1166,7 @@ function frame(now) {
         const dt = stepDt();
         if (acc < dt) break;
         step(w, dir * dt, method);
+        pinSun();
         renderer.recordTrails(w);
         if (!reversed) runCollisions();
         acc -= dt;
