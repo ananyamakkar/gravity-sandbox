@@ -1262,6 +1262,115 @@ addButton('Reset Star Log', () => {
     if (confirm('Erase all your discoveries?')) resetLog();
 });
 
+// ---- Home button moves to the top left ----
+homeBtn.textContent = 'Return to Home';
+document.body.append(homeBtn);
+
+// ---- Display options aren't needed by players ----
+displayBox.hidden = true;
+
+// ---- Detailed help and credits ----
+function fillPopup(box, heading, parts, onClose) {
+    box.innerHTML = `<h2>${heading}</h2>` +
+        parts.map(([name, text]) => `<h3>${name}</h3><p>${text}</p>`).join('') +
+        '<button>Got it!</button>';
+    box.querySelector('button').addEventListener('click', onClose);
+}
+
+fillPopup(help.querySelector('.help-box'), 'HOW TO PLAY', [
+    ['Your goal', 'Experiment with gravity and unlock all 10 entries in the Star Log.'],
+    ['First launch', 'Press Play. Pick a body in the Control Panel, then press on empty space, drag and release. It flies the opposite way to your drag, like a slingshot.'],
+    ['Aiming', 'The dashed line shows the path. ORBIT, CRASH or ESCAPE is a guess based on the heaviest body. The bar shows how powerful your launch is.'],
+    ['Making an orbit', 'Start away from the Sun and launch sideways, not towards it. Too slow falls in; too fast flies away.'],
+    ['Tools', 'Launch creates bodies. Select shows details about one. Move drags it elsewhere. Delete removes it.'],
+    ['Top of the screen', 'Pause or play, and restart. The clock counts simulated years.'],
+    ['Control Panel', 'Speed, body type, mass and inclination (tilt). Launch settings changes height, strength and aim length. Adjust view changes the camera. Advanced has physics and science tools; you can ignore it.'],
+    ['Right side', 'Screenshot, copy a share link, save and load.'],
+    ['Mouse and keyboard', 'Scroll to zoom. Right-drag to rotate. Shift+drag to move the view. Space to pause.'],
+    ['Touchscreen', 'One finger uses your tool. Pinch to zoom. Drag two fingers to rotate.'],
+    ['Lost?', 'Press Restart, or Home. Your Star Log is kept unless you reset it in Settings.'],
+    ['Discovery hints', 'Open the Star Log. Each locked card tells you what to try.'],
+], () => { help.hidden = true; });
+
+const credits = document.createElement('div');
+credits.id = 'credits';
+credits.hidden = true;
+credits.innerHTML = '<div class="help-box"></div>';
+document.body.append(credits);
+
+fillPopup(credits.firstElementChild, 'CREDITS', [
+    ['Made by', 'Ananya Makkar'],
+    ['Icons', 'Pixelarticons'],
+    ['Fonts', 'Press Start 2P and VT323, from Google Fonts'],
+    ['Music', 'ADD YOUR MUSIC CREDIT HERE'],
+    ['Built with', 'HTML, CSS, JavaScript'],
+], () => { credits.hidden = true; });
+
+addButton('Help', () => { help.hidden = false; });
+addButton('Credits', () => { credits.hidden = false; });
+
+// ---- "Click to start" screen (also lets the title music play) ----
+if (!location.hash) {
+    const splash = document.createElement('div');
+    splash.id = 'splash';
+    splash.innerHTML = '<h1>TENEBRIS</h1><p>Click to start</p>';
+    document.body.append(splash);
+    splash.addEventListener('click', () => {
+        splash.classList.add('gone');
+        setTimeout(() => splash.remove(), 800);
+    });
+}
+
+// ---- Short tutorial ----
+const STEPS = [
+    'Welcome! This is your Sun. Everything you launch will feel its gravity.',
+    'Press on empty space, drag, then let go to launch a planet.',
+    'Watch the word and power bar while aiming. Try to get ORBIT!',
+    'Scroll or pinch to zoom. The bottom bar lets you select, move and delete.',
+    'Discover new things to fill your Star Log.',
+    'Have fun exploring and learning!',
+];
+const tutorial = document.createElement('div');
+tutorial.id = 'tutorial';
+
+function showStep(i) {
+    const last = i === STEPS.length - 1;
+    tutorial.innerHTML = `<p>${STEPS[i]}</p>
+        <button id="tut-next">${last ? 'Let’s go!' : 'Next'}</button>
+        ${last ? '' : '<button id="tut-skip">Skip</button>'}`;
+    document.body.append(tutorial);
+    tutorial.querySelector('#tut-next').onclick = () => (last ? tutorial.remove() : showStep(i + 1));
+    if (!last) tutorial.querySelector('#tut-skip').onclick = () => tutorial.remove();
+}
+
+// ---- Fade from the title into the game ----
+const fade = document.createElement('div');
+fade.id = 'fade';
+document.body.append(fade);
+let fading = false;
+
+title.addEventListener('click', (e) => {
+    const play = e.target.closest('#t-play');
+    if (!play || fading) return;
+    e.stopPropagation();                 // wait until the screen is dark
+    fading = true;
+    fade.classList.add('dark');
+    setTimeout(() => {
+        play.click();                    // now actually start the game
+        fading = false;
+        fade.classList.remove('dark');
+        let seen = false;
+        try {
+            seen = localStorage.getItem('tenebris-tutorial') === '1';
+            localStorage.setItem('tenebris-tutorial', '1');
+        } catch { /* show it again next time */ }
+        if (!seen) setTimeout(() => showStep(0), 700);
+    }, 700);
+}, true);
+
+homeBtn.addEventListener('click', () => tutorial.remove());
+addButton('Replay tutorial', () => showStep(0));
+
 // ---- Main loop ----
 let last = performance.now();
 let acc = 0;
