@@ -52,3 +52,20 @@ export function discover(id) {
     stack.append(card);
     setTimeout(() => card.remove(), 8000);
 }
+
+export function checkOrbits(w, orbitalElements) {
+    for (let i = 0; i < w.n; i++) {
+        if (w.mine[i] === undefined) continue;      // only bodies you launched
+        const o = orbitalElements(w, i);
+        if (!o) continue;
+        if (!o.bound && o.dist > 3) discover('escape');
+
+        // an orbit only counts after one full lap
+        if (!o.bound || Math.abs(w.time - w.mine[i]) < o.period) continue;
+        discover('orbit');
+        if (o.ecc > 0.4) discover('oval');
+        if (o.incl > 150) discover('backwards');
+        if (o.incl > 75 && o.incl < 105) discover('polar');
+        if (w.mass[o.dominant] < 0.01) discover('moon');
+    }
+}

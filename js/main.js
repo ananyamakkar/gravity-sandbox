@@ -6,7 +6,7 @@ import { orbitalElements, sampleOrbit, findDominant, AU_YR_TO_KMS } from './orbi
 import { loadPreset } from './presets.js';
 import { encodeScene, decodeScene } from './share.js';
 import { findRocheBreak } from './roche.js';
-import { discover } from './discover.js';
+import { discover, checkOrbits } from './discover.js';
 
 
 const canvas = document.getElementById('view');
@@ -741,7 +741,8 @@ canvas.addEventListener('pointerup', (e) => {
             selected = pickBody(e.clientX, e.clientY);
         } else {
             const vel = launchVelocity(aim.start, aim.current);
-            addBody(w, { pos: aim.start, vel, mass: launchMass, radius: radiusFromMass(launchMass) });
+            const id = addBody(w, { pos: aim.start, vel, mass: launchMass, radius: radiusFromMass(launchMass) });
+            w.mine[id] = w.time;
             computeAccelerations(w);
             if (autoZero) zeroMomentum();
             resetBaseline();
@@ -1045,6 +1046,8 @@ showReadouts();
 
 // ---- Bottom hotbar ----
 document.body.append(document.getElementById('tools'));
+
+setInterval(() => { if (!paused) checkOrbits(w, orbitalElements); }, 500);
 
 // ---- Main loop ----
 let last = performance.now();

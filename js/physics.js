@@ -12,7 +12,8 @@ export function createWorld(capacity = 512) {
     radius: f(),
     color: new Array(capacity).fill(null),   // null = automatic, or [r, g, b]
     softening: 1e-4,
-    gr: 0,   // relativity strength: 0 = off
+    gr: 0,   
+    mine: [],
     time: 0,
   };
 }
@@ -24,7 +25,8 @@ export function addBody(w, { pos, vel, mass, radius = 0, color = null }) {
   w.vx[i] = vel[0]; w.vy[i] = vel[1]; w.vz[i] = vel[2];
   w.mass[i] = mass;
   w.radius[i] = radius;
-  w.color[i] = color;   
+  w.color[i] = color; 
+  w.mine[i] = undefined;  
   return i;
 }
 
@@ -35,6 +37,7 @@ export function removeBody(w, j) {
       w[key][j] = w[key][last];
     }
   }
+  w.mine[j] = w.mine[last];
   w.color[j] = w.color[last];
   w.color[last] = null;
   w.n--;
