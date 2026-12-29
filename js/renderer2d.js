@@ -136,7 +136,16 @@ function drawNebula(cam) {
       if (!started) { ctx.moveTo(p.x, p.y); started = true; }
       else ctx.lineTo(p.x, p.y);
     }
+    // dotted ring that slowly drifts
+    const major = Math.round(radius / niceStep(radius)) % 5 === 0;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.setLineDash([0.1, major ? 7 : 11]);
+    ctx.lineDashOffset = -performance.now() / 250;
+    ctx.strokeStyle = major ? 'rgba(224, 150, 47, 0.55)' : 'rgba(150, 125, 180, 0.45)';
+    ctx.lineWidth = major ? 3 : 2;
     ctx.stroke();
+    ctx.restore();
   }
 
   // ---- Adaptive grid: ring spacing follows the zoom ----
