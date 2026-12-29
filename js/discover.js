@@ -69,3 +69,32 @@ export function checkOrbits(w, orbitalElements) {
         if (w.mass[o.dominant] < 0.01) discover('moon');
     }
 }
+
+const flybys = new Map();   // energy each body had when it met a giant
+
+export function checkSlingshot(w) {
+    let star = 0;
+    for (let i = 1; i < w.n; i++) if (w.mass[i] > w.mass[star]) star = i;
+    const gap = (a, b) => Math.hypot(w.px[a] - w.px[b], w.py[a] - w.py[b], w.pz[a] - w.pz[b]);
+    const mu = 39.478 * w.mass[star];
+
+    for (let i = 0; i < w.n; i++) {
+        if (w.mine[i] === undefined || i === star) continue;
+        const speed = Math.hypot(w.vx[i] - w.vx[star], w.vy[i] - w.vy[star], w.vz[i] - w.vz[star]);
+        const energy = speed * speed / 2 - mu / gap(i, star);
+
+        let near = false;
+        for (let g = 0; g < w.n; g++) {
+            const m = w.mass[g];
+            if (g === i || g === star || m < 1e-4 || m < 10 * w.mass[i]) continue;
+            if (gap(i, g) < gap(g, star) * Math.cbrt(m / (3 * w.mass[star]))) near = true;
+        }
+
+        const key = w.mine[i];
+        if (near && !flybys.has(key)) flybys.set(key, energy);
+        if (!near && flybys.has(key)) {
+            if (energy - flybys.get(key) > 0.15 * mu / gap(i, star)) discover('slingshot');
+            flybys.delete(key);
+        }
+    }
+}

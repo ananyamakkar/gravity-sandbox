@@ -6,7 +6,7 @@ import { orbitalElements, sampleOrbit, findDominant, AU_YR_TO_KMS } from './orbi
 import { loadPreset } from './presets.js';
 import { encodeScene, decodeScene } from './share.js';
 import { findRocheBreak } from './roche.js';
-import { discover, checkOrbits } from './discover.js';
+import { discover, checkOrbits, checkSlingshot } from './discover.js';
 
 
 const canvas = document.getElementById('view');
@@ -1048,6 +1048,8 @@ showReadouts();
 document.body.append(document.getElementById('tools'));
 
 setInterval(() => { if (!paused) checkOrbits(w, orbitalElements); }, 500);
+
+setInterval(() => { if (!paused) checkSlingshot(w); }, 100);
 
 // ---- Main loop ----
 let last = performance.now();
