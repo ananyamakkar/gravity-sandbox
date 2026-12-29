@@ -381,3 +381,15 @@ input { accent-color: #ff9f43; }
   border: 4px solid #ff9f43; box-shadow: 6px 6px 0 #000; text-align: center; }
 .card h3 { margin: 0 0 8px; color: #ff9f43; }
 .card p { margin: 6px 0 0; }
+
+#btn-log { position: fixed; bottom: 120px; right: 12px; z-index: 15; padding: 10px;
+  background: #ff9f43; color: #141b3c; border: 3px solid #f4e9c8;
+  box-shadow: 3px 3px 0 #000; cursor: pointer; }
+#starlog { position: fixed; inset: 40px 10%; z-index: 30; overflow-y: auto;
+  padding: 16px; background: #0b1028; border: 4px solid #f4e9c8;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px; align-content: start; }
+#starlog[hidden] { display: none; }
+#starlog > button { grid-column: 1 / -1; justify-self: end; }
+.card.locked { border-color: #555f8a; color: #8890b8; }
+.card.locked h3 { color: #8890b8; }
