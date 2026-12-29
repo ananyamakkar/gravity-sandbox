@@ -8,9 +8,9 @@ export function createRenderer(canvas) {
   const SHOW_DROP_LINES = true;
 
   // Visual radii in AU (exaggerated so they're visible)
-  const STAR_VIS_RADIUS = 0.1;
-  const PLANET_VIS_RADIUS = 0.03;
-  const GIANT_VIS_RADIUS = 0.06;
+  const STAR_VIS_RADIUS = 0.2;
+  const PLANET_VIS_RADIUS = 0.08;
+  const GIANT_VIS_RADIUS = 0.13;
   const GIANT_MASS = 5e-5;   // above this: gas giant (bands)
   const RINGED_MASS = 2e-4;  // above this: also gets rings (Saturn-like)
   const ROCKY_MASS = 1e-6;   // below this: small rocky body
