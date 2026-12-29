@@ -1059,6 +1059,11 @@ title.innerHTML = `
   <button id="t-play">Play</button>
   <button id="t-log">Star Log</button>
   <button id="t-help">How to play</button>
+  <blockquote id="t-quote">
+    <p>"Space is big. Really big. You just won't believe how vastly, hugely, mind-bogglingly big it is. 
+    I mean, you may think it's a long way down the road to the chemist's, but that's just peanuts to space."</p>
+    <cite>Douglas Adams, The Hitchhiker’s Guide to the Galaxy</cite>
+  </blockquote>
 </div>`;
 document.body.append(title);
 

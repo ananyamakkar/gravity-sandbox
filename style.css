@@ -508,3 +508,8 @@ input { accent-color: #d98a2b; }
 #btn-home::before { content: ''; display: inline-block; width: 24px; height: 24px;
   vertical-align: middle; background: currentColor;
   mask: var(--icon) center / contain no-repeat; }
+
+#t-quote { max-width: 480px; margin: 12px 0 0; font-style: italic; color: #b9b0c4; }
+#t-quote p { margin: 0 0 8px; }
+#t-quote cite { font-size: 15px; font-style: normal; color: #e0962f; }
+#title { overflow-y: auto; justify-content: safe center; }

@@ -425,13 +425,13 @@ function drawNebula(cam) {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    ctx.fillStyle = '#6cf';
+    ctx.fillStyle = '#b8b8be';
     ctx.beginPath();
     ctx.arc(a.x, a.y, 4, 0, Math.PI * 2);
     ctx.fill();
 
     if (aim.path) {
-      ctx.strokeStyle = 'rgba(108, 204, 255, 0.55)';
+      ctx.strokeStyle = 'rgba(190, 190, 196, 0.65)';
       ctx.lineWidth = 1.5;
       ctx.setLineDash([3, 5]);
       ctx.beginPath();
@@ -938,10 +938,10 @@ function drawAimPlane(cam, aim) {
         else ctx.lineTo(q.x, q.y);
     }
     ctx.closePath();
-    ctx.fillStyle = 'rgba(120, 200, 255, 0.06)';
+    ctx.fillStyle = 'rgba(180, 180, 185, 0.06)';
     ctx.fill();
     ctx.setLineDash([6, 6]);
-    ctx.strokeStyle = 'rgba(120, 200, 255, 0.35)';
+    ctx.strokeStyle = 'rgba(180, 180, 185, 0.35)';
     ctx.lineWidth = 1;
     ctx.stroke();
     ctx.setLineDash([]);
