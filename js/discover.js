@@ -1,3 +1,5 @@
+import { play } from './sound.js';
+
 const DISCOVERIES = {
     orbit: { title: 'First orbit', hint: 'Go sideways, not straight.', fact: 'The space station circles Earth about 16 times a day.' },
     oval: { title: 'Oval orbit', hint: 'A bit too fast, or too slow.', fact: 'Halley’s comet has a very stretched orbit, about 76 years long.' },
@@ -44,6 +46,7 @@ export function discover(id) {
     found.push(id);
     try { localStorage.setItem(KEY, JSON.stringify(found)); } catch { /* not saved */ }
     render();
+    play('discovery');
 
     const card = make('div', { className: 'card' });
     card.append(make('h3', { textContent: 'NEW DISCOVERY!' }),

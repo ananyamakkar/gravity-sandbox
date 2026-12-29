@@ -513,3 +513,9 @@ input { accent-color: #d98a2b; }
 #t-quote p { margin: 0 0 8px; }
 #t-quote cite { font-size: 15px; font-style: normal; color: #e0962f; }
 #title { overflow-y: auto; justify-content: safe center; }
+
+#btn-mute { --icon: url('https://cdn.jsdelivr.net/npm/pixelarticons@2.4.2/svg/volume-3.svg'); }
+#btn-mute.off { --icon: url('https://cdn.jsdelivr.net/npm/pixelarticons@2.4.2/svg/volume-x.svg'); }
+#btn-mute::before { content: ''; display: inline-block; width: 24px; height: 24px;
+  vertical-align: middle; background: currentColor;
+  mask: var(--icon) center / contain no-repeat; }

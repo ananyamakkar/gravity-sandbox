@@ -7,6 +7,7 @@ import { loadPreset } from './presets.js';
 import { encodeScene, decodeScene } from './share.js';
 import { findRocheBreak } from './roche.js';
 import { discover, checkOrbits, checkSlingshot } from './discover.js';
+import { play, toggleMute } from './sound.js';
 
 
 const canvas = document.getElementById('view');
@@ -760,6 +761,7 @@ canvas.addEventListener('pointerup', (e) => {
             const vel = launchVelocity(aim.start, aim.current);
             const id = addBody(w, { pos: aim.start, vel, mass: launchMass, radius: radiusFromMass(launchMass) });
             w.mine[id] = w.time;
+            play('launch');
             computeAccelerations(w);
             if (autoZero) zeroMomentum();
             resetBaseline();
@@ -1172,6 +1174,18 @@ homeBtn.addEventListener('click', () => {
     document.body.append(title);                         // show the title screen
 });
 
+// ---- Mute button ----
+const muteBtn = document.createElement('button');
+muteBtn.id = 'btn-mute';
+muteBtn.dataset.tip = 'Sound on';
+muteBtn.setAttribute('aria-label', 'Mute or unmute');
+corner.append(muteBtn);
+muteBtn.addEventListener('click', () => {
+    const off = toggleMute();
+    muteBtn.classList.toggle('off', off);
+    muteBtn.dataset.tip = off ? 'Sound off' : 'Sound on';
+});
+
 // ---- Main loop ----
 let last = performance.now();
 let acc = 0;
@@ -1195,6 +1209,7 @@ function runCollisions() {
         if (hit) {
             deleteBody(hit.index);
                      discover('torn');
+                     play('torn');
             for (const piece of hit.pieces) addBody(w, piece);
             computeAccelerations(w);
             resetBaseline();
@@ -1205,6 +1220,7 @@ function runCollisions() {
         for (const ev of events) {
             flashes.push(ev);
                         discover(ev.bounce ? 'bounce' : 'collision');
+                        play(ev.bounce ? 'bounce' : 'collision');
 
             lostE += ev.dE;                 // ledger for both merges and bounces
             lostL[0] += ev.dL[0];
