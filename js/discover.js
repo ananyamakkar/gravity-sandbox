@@ -1,5 +1,6 @@
 import { play } from './sound.js';
 import { EXTRA } from './extra.js';
+import { DETAILS } from './details.js';
 
 const DISCOVERIES = {
     orbit: { title: 'First orbit', hint: 'Go sideways, not straight.', fact: 'The space station circles Earth about 16 times a day.' },
@@ -40,8 +41,33 @@ const panel = make('div', { id: 'starlog', hidden: true });
 const stack = make('div', { id: 'cards' });
 document.body.append(logBtn, panel, stack);
 
+let unseen = false;
+
+const detail = make('div', { id: 'detail', hidden: true });
+document.body.append(detail);
+
+function openDetail(id) {
+    const d = DISCOVERIES[id];
+    const box = make('div', { className: 'help-box' });
+    box.append(make('h2', { textContent: d.title }),
+               make('p', { textContent: DETAILS[id] || '' }),
+               make('h3', { textContent: 'Did you know?' }),
+               make('p', { textContent: d.fact }),
+               make('button', { textContent: 'Close', onclick: () => { detail.hidden = true; } }));
+    detail.replaceChildren(box);
+    detail.hidden = false;
+}
+
+function popupsOff() {
+    const box = [...document.querySelectorAll('#drawer label.check')]
+        .find((l) => l.textContent.includes('Discovery pop-ups'))?.querySelector('input');
+    if (box?.checked) box.click();     // also saves the setting
+    stack.replaceChildren();
+}
+
 function render() {
     logBtn.textContent = `Star Log ${found.length}/${total}`;
+    logBtn.classList.toggle('new', unseen);
 
     const bar = make('div', { className: 'tabs' });
     for (const [id, text] of [['discoveries', 'Discoveries'], ['book', 'Encyclopaedia']]) {
@@ -57,12 +83,19 @@ function render() {
     };
     const entries = tab === 'book'
         ? Object.values(BODIES).map(([name, text]) => card(name, text, false))
-        : Object.entries(DISCOVERIES).map(([id, d]) => (found.includes(id)
-            ? card(d.title, d.fact, false) : card('???', d.hint, true)));
+        : Object.entries(DISCOVERIES).map(([id, d]) => {
+            if (!found.includes(id)) return card('???', d.hint, true);
+            const box = card(d.title, d.fact, false);
+            box.classList.add('open');
+            box.tabIndex = 0;
+            box.onclick = () => openDetail(id);
+            box.onkeydown = (e) => { if (e.key === 'Enter') openDetail(id); };
+            return box;
+        });
     panel.replaceChildren(bar, ...entries);
 }
 
-logBtn.addEventListener('click', () => { panel.hidden = !panel.hidden; });
+logBtn.addEventListener('click', () => { panel.hidden = !panel.hidden; unseen = false; render(); });
 render();
 
 let lastUnlock = 0;
