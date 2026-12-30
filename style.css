@@ -615,3 +615,10 @@ body.tutoring :is(#toolbar, #tools, #corner, #controls, #btn-home,
 #sim .btn-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
   width: 100%; max-width: none; }
 #sim .btn-row button { width: 100%; margin: 0; min-height: 48px; padding: 6px 4px; font-size: 8px; }
+
+#caption { position: fixed; left: 50%; bottom: 130px; transform: translateX(-50%);
+  z-index: 18; width: min(640px, 90vw); margin: 0; text-align: center;
+  font-size: 22px; color: #e3d9bd; text-shadow: 2px 2px 0 #000;
+  pointer-events: none; animation: caption-fade 7s forwards; }
+body.tutoring #caption { bottom: 320px; }
+@keyframes caption-fade { 0% { opacity: 0; } 8%, 65% { opacity: 1; } 100% { opacity: 0; } }
