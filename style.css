@@ -644,7 +644,7 @@ body.tutoring #caption { bottom: 320px; }
 #raka-says img { width: 80px; height: 80px; object-fit: contain; image-rendering: pixelated; }
 #raka-says p { margin: 0; font-size: 20px; }
 
-#raka-wave { position: absolute; right: 6%; bottom: 8%; width: 220px;
+#raka-wave { position: absolute; left: 6%; bottom: 8%; width: 220px;
   display: flex; flex-direction: column; align-items: center; gap: 12px; }
 #raka-wave[hidden] { display: none; }
 #raka-wave p { position: relative; margin: 0; padding: 10px 12px; font-size: 20px;
