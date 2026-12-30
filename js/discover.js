@@ -13,6 +13,18 @@ const DISCOVERIES = {
     slingshot: { title: 'Slingshot', hint: 'Borrow speed from a giant.', fact: 'Voyager 2 used planets as slingshots to reach Neptune.' },
 };
 
+export const BODIES = {
+    star: ['Sun-like star', 'A Sun-like star is a huge ball of hot gas that shines by fusing hydrogen into helium. Our Sun is one.'],
+    reddwarf: ['Red dwarf', 'A red dwarf is a small, cool, dim star. Proxima Centauri, our nearest neighbouring star, is a red dwarf.'],
+    giant: ['Gas giant', 'A gas giant is a large planet made mostly of hydrogen and helium, with no solid surface. Jupiter is a gas giant.'],
+    rocky: ['Rocky planet', 'A rocky planet is made mainly of rock and metal, with a solid surface. Earth is a rocky planet.'],
+    moon: ['Moon', 'A moon is a natural body that orbits a planet or another small world. Earth has one moon.'],
+    asteroid: ['Asteroid', 'An asteroid is a rocky or metallic leftover from the early Solar System. Vesta is an asteroid.'],
+    comet: ['Comet', 'A comet is a body of ice and dust that grows a glowing tail near the Sun. Halley’s is a famous comet.'],
+    custom: ['Custom body', 'A custom body has the mass you chose. The more mass it has, the harder it pulls.'],
+};
+let tab = 'discoveries';
+
 const KEY = 'gravity-sandbox-starlog';
 let found = [];
 try { found = JSON.parse(localStorage.getItem(KEY)) || []; } catch { found = []; }
@@ -27,15 +39,24 @@ document.body.append(logBtn, panel, stack);
 
 function render() {
     logBtn.textContent = `Star Log ${found.length}/${total}`;
-    const close = make('button', { textContent: 'Close', onclick: () => { panel.hidden = true; } });
-    const entries = Object.entries(DISCOVERIES).map(([id, d]) => {
-        const open = found.includes(id);
-        const box = make('div', { className: open ? 'card' : 'card locked' });
-        box.append(make('h3', { textContent: open ? d.title : '???' }),
-                   make('p', { textContent: open ? d.fact : d.hint }));
+
+    const bar = make('div', { className: 'tabs' });
+    for (const [id, text] of [['discoveries', 'Discoveries'], ['book', 'Encyclopaedia']]) {
+        bar.append(make('button', { textContent: text, className: tab === id ? 'on' : '',
+            onclick: () => { tab = id; render(); } }));
+    }
+    bar.append(make('button', { textContent: 'Close', onclick: () => { panel.hidden = true; } }));
+
+    const card = (heading, text, locked) => {
+        const box = make('div', { className: locked ? 'card locked' : 'card' });
+        box.append(make('h3', { textContent: heading }), make('p', { textContent: text }));
         return box;
-    });
-    panel.replaceChildren(close, ...entries);
+    };
+    const entries = tab === 'book'
+        ? Object.values(BODIES).map(([name, text]) => card(name, text, false))
+        : Object.entries(DISCOVERIES).map(([id, d]) => (found.includes(id)
+            ? card(d.title, d.fact, false) : card('???', d.hint, true)));
+    panel.replaceChildren(bar, ...entries);
 }
 
 logBtn.addEventListener('click', () => { panel.hidden = !panel.hidden; });

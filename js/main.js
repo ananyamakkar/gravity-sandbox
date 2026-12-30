@@ -6,7 +6,7 @@ import { orbitalElements, sampleOrbit, findDominant, AU_YR_TO_KMS } from './orbi
 import { loadPreset } from './presets.js';
 import { encodeScene, decodeScene } from './share.js';
 import { findRocheBreak } from './roche.js';
-import { discover, checkOrbits, checkSlingshot, resetLog } from './discover.js';
+import { discover, checkOrbits, checkSlingshot, resetLog, BODIES } from './discover.js';
 import { play, getVolume, setVolume } from './sound.js';
 
 
@@ -1433,18 +1433,8 @@ document.getElementById('preset').addEventListener('change', () => { sim.hidden 
 
 // ---- Explain each body the first time it's launched ----
 function explainBody(type) {
-    const INFO = {
-        star: 'A Sun-like star is a huge ball of hot gas that shines by fusing hydrogen into helium. Our Sun is one.',
-        reddwarf: 'A red dwarf is a small, cool, dim star. Proxima Centauri, our nearest neighbouring star, is a red dwarf.',
-        giant: 'A gas giant is a large planet made mostly of hydrogen and helium, with no solid surface. Jupiter is a gas giant.',
-        rocky: 'A rocky planet is made mainly of rock and metal, with a solid surface. Earth is a rocky planet.',
-        moon: 'A moon is a natural body that orbits a planet or another small world. Earth has one moon.',
-        asteroid: 'An asteroid is a rocky or metallic leftover from the early Solar System. Vesta is an asteroid.',
-        comet: 'A comet is a body of ice and dust that grows a glowing tail near the Sun. Halley’s is a famous comet.',
-        custom: 'A custom body has the mass you chose. The more mass it has, the harder it pulls.',
-    };
     const key = 'tenebris-seen-' + type;
-    if (window.noPopups || !INFO[type]) return;
+    if (window.noPopups || !BODIES[type]) return;
     try {
         if (localStorage.getItem(key)) return;
         localStorage.setItem(key, '1');
@@ -1453,7 +1443,7 @@ function explainBody(type) {
     document.getElementById('caption')?.remove();   // only one at a time
     const caption = document.createElement('p');
     caption.id = 'caption';
-    caption.textContent = INFO[type];
+    caption.textContent = BODIES[type][1];
     document.body.append(caption);
     caption.addEventListener('animationend', () => caption.remove());
 }

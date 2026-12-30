@@ -622,3 +622,9 @@ body.tutoring :is(#toolbar, #tools, #corner, #controls, #btn-home,
   pointer-events: none; animation: caption-fade 7s forwards; }
 body.tutoring #caption { bottom: 320px; }
 @keyframes caption-fade { 0% { opacity: 0; } 8%, 65% { opacity: 1; } 100% { opacity: 0; } }
+
+#starlog .tabs { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; }
+#starlog .tabs button { padding: 10px; background: #2a2432; color: #e3d9bd;
+  border: 3px solid #7d7a80; cursor: pointer; }
+#starlog .tabs button.on { background: #d98a2b; color: #08070b; }
+#starlog .tabs button:last-child { margin-left: auto; }
