@@ -412,8 +412,9 @@ html, body { background: #08070b; }
   border-color: #7d7a80;   /* gunmetal */
   color: #e3d9bd;          /* moon cream */
 }
-#title { background: radial-gradient(circle at 30% 25%, #2b2235, #0f0c14 55%, #08070b);
-  color: #e3d9bd; }
+#title { background: linear-gradient(rgba(8, 7, 11, 0.45), rgba(8, 7, 11, 0.45)),
+    url('sprites/title-bg.png') center / cover no-repeat, #08070b;
+  color: #e3d9bd; text-shadow: 2px 2px 0 #000; }
 
 #toolbar button, #edit button, #tools button, #title button, #starlog button,
 #btn-menu, #toolbar select {
@@ -644,7 +645,7 @@ body.tutoring #caption { bottom: 320px; }
 #raka-says img { width: 80px; height: 80px; object-fit: contain; image-rendering: pixelated; }
 #raka-says p { margin: 0; font-size: 20px; }
 
-#raka-wave { position: absolute; left: 6%; bottom: 8%; width: 220px;
+#raka-wave { position: absolute; right: 6%; bottom: 8%; width: 220px;
   display: flex; flex-direction: column; align-items: center; gap: 12px; }
 #raka-wave[hidden] { display: none; }
 #raka-wave p { position: relative; margin: 0; padding: 10px 12px; font-size: 20px;
@@ -657,3 +658,7 @@ body.tutoring #caption { bottom: 320px; }
 #raka-help { display: block; width: 90px; margin: 0 auto 8px; image-rendering: pixelated; }
 @keyframes bob { to { transform: translateY(-12px); } }
 @media (max-width: 700px) { #raka-wave { display: none; } }
+/* ---- Title screen readability ---- */
+#title button { font-size: 16px; }
+#t-sub { color: #e3d9bd; }
+#t-quote { color: #e3d9bd; font-style: italic; font-size: 18px; line-height: 1.3; }
