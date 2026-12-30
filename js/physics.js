@@ -36,6 +36,7 @@ export function addBody(w, { pos, vel, mass, radius = 0, color = null }) {
 function fillSlot(w, j) {
   const last = w.n - 1;
   if (j !== last) for (const key of KEYS) w[key][j] = w[key][last];
+  w.mine[j] = w.mine[last];
   w.color[j] = w.color[last];
   w.color[last] = null;
   w.n--;
@@ -44,7 +45,6 @@ function fillSlot(w, j) {
 
 export function removeBody(w, j) {
   const last = w.n - 1;
-  w.mine[j] = w.mine[last];
   fillSlot(w, j);
   return { removed: j, moved: last };
 }
