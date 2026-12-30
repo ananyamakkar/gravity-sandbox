@@ -4,6 +4,34 @@ import { findDominant } from './orbits.js';
 
 const clock = () => (window.calm ? 0 : performance.now());   // frozen when "Reduce motion" is on
 
+// ---- Sprites: several looks per body type ----
+const LOOKS = {
+    rocky: ['rocky', 'rocky2', 'rocky3'],
+    giant: ['giant', 'giant2', 'giant3'],
+    moon: ['moon', 'moon2'],
+    asteroid: ['asteroid', 'asteroid2'],
+    comet: ['comet', 'comet2'],
+};
+const SPRITES = {};
+for (const name of Object.values(LOOKS).flat()) {
+    SPRITES[name] = new Image();
+    SPRITES[name].src = `sprites/${name}.png`;
+}
+
+function drawSprite(ctx, p, mass, r, born) {
+    const type = mass > 1e-4 ? 'giant' : mass > 1e-6 ? 'rocky'
+               : mass > 1e-9 ? 'moon' : mass > 1e-13 ? 'asteroid' : 'comet';
+    const seed = Math.floor((born ?? mass * 1e7) * 1000);    // stays the same for each body
+    const img = SPRITES[LOOKS[type][Math.abs(seed) % LOOKS[type].length]];
+    if (!img.complete || !img.naturalWidth) return false;    // not available
+    const size = r * 2.2;
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, p.x - size / 2, p.y - size / 2, size, size);
+    ctx.restore();
+    return true;
+}
+
 export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d');
   let width = 0, height = 0;
@@ -1170,7 +1198,7 @@ function drawEdgeGlow(cam, w) {
       const f = fog(cam, p);
 
       if (isStar) drawStar(p, w.mass[i], r, f, w.color[i]);
-      else drawPlanet(cam, w, i, p, r, f);
+      else if (!drawSprite(ctx, p, w.mass[i], r, w.mine[i])) drawPlanet(cam, w, i, p, r, f);
 
       if (i === selected) {
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';

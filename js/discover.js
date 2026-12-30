@@ -1,4 +1,5 @@
 import { play } from './sound.js';
+import { EXTRA } from './extra.js';
 
 const DISCOVERIES = {
     orbit: { title: 'First orbit', hint: 'Go sideways, not straight.', fact: 'The space station circles Earth about 16 times a day.' },
@@ -30,6 +31,7 @@ let found = [];
 try { found = JSON.parse(localStorage.getItem(KEY)) || []; } catch { found = []; }
 
 const make = (tag, props) => Object.assign(document.createElement(tag), props);
+Object.assign(DISCOVERIES, EXTRA);
 const total = Object.keys(DISCOVERIES).length;
 
 const logBtn = make('button', { id: 'btn-log' });
@@ -63,8 +65,9 @@ logBtn.addEventListener('click', () => { panel.hidden = !panel.hidden; });
 render();
 
 export function discover(id) {
-    if (found.includes(id)) return;        // each card appears only once
+    if (!DISCOVERIES[id] || found.includes(id)) return;
     found.push(id);
+        document.dispatchEvent(new Event('discovery'));
     try { localStorage.setItem(KEY, JSON.stringify(found)); } catch { /* not saved */ }
     render();
     play('discovery');

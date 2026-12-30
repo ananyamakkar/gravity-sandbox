@@ -745,7 +745,7 @@ canvas.addEventListener('pointerup', (e) => {
         if (moved < CLICK_THRESHOLD) {
             const i = pickBody(e.clientX, e.clientY);
             if (tool === 'select') selected = i;
-            else if (tool === 'delete' && i >= 0) deleteBody(i);
+            else if (tool === 'delete' && i >= 0) { deleteBody(i); rakaSay('delete'); }
         }
     }
     if (mode === 'move') {
@@ -763,6 +763,7 @@ canvas.addEventListener('pointerup', (e) => {
             w.mine[id] = w.time;
             play('launch');
             explainBody(typeSelect.value);
+            countLaunch(typeSelect.value);
             computeAccelerations(w);
             if (autoZero) zeroMomentum();
             resetBaseline();
@@ -1104,7 +1105,7 @@ help.innerHTML = `
   <div class="help-box">
     <h2>HOW TO PLAY</h2>
     <h3>Your goal</h3>
-    <p>Experiment with gravity and unlock all 10 entries in your Star Log.</p>
+    <p>Experiment with gravity and unlock all entries in your Star Log.</p>
     <h3>Launch a body</h3>
     <p>Pick a type and mass on the left. Press on empty space, drag, and release.
        It flies opposite to your drag, like a slingshot. A longer drag means more speed.
@@ -1323,29 +1324,45 @@ if (!location.hash) {
 }
 
 // ---- Short tutorial ----
-// [what to say, which buttons to reveal during that step]
+// [what to say, which buttons to show, which control to outline]
 const STEPS = [
-    ['Welcome! This is your Sun. Everything you launch will feel its gravity.', ''],
-    ['Press on empty space, drag, then let go to launch a planet.', ''],
-    ['The Control Panel picks your body, mass, tilt and speed.', '#toolbar'],
-    ['The bottom bar lets you launch, select, move and delete.', '#tools'],
-    ['Pause or restart here.', '#controls'],
-    ['Screenshot, share, save and load are over here.', '#corner'],
-    ['New discoveries are collected in your Star Log.', '#btn-log'],
-    ['Home takes you back. Settings has sound and help.', '#btn-home, #btn-gear'],
-    ['Have fun exploring and learning!', ''],
+    ['Welcome! This is your Sun. Everything you launch will feel its gravity.'],
+    ['This is the Control Panel. Let’s look around it.', '#toolbar'],
+    ['Pick what to launch here: planets, moons, comets, even stars.', '#toolbar', '#body-type'],
+    ['Make your body heavier or lighter with Mass.', '#toolbar', '#mass'],
+    ['Inclination tilts the launch, for orbits that rise above and below the grid.', '#toolbar', '#incl'],
+    ['Speed controls how fast time passes.', '#toolbar', '#speed'],
+    ['Want something special? Figure-eights, twin suns and more are waiting in here.', '#toolbar', '#btn-sim'],
+    ['Now try it! Press on empty space, drag and let go. Aim for ORBIT.', ''],
+    ['Use these to launch, select, move or delete bodies.', '#tools', '#tools'],
+    ['Pause or restart here.', '#controls', '#controls'],
+    ['Take a screenshot, share a link, save or load.', '#corner', '#corner'],
+    ['The Star Log holds your discoveries and an encyclopaedia.', '#btn-log', '#btn-log'],
+    ['Settings has sound, help and a tutorial replay.', '#btn-gear', '#btn-gear'],
+    ['Home takes you back to the title screen.', '#btn-home', '#btn-home'],
+    ['Have fun exploring and learning!'],
 ];
 const tutorial = document.createElement('div');
 tutorial.id = 'tutorial';
 
+function clearMarks() {
+    document.querySelectorAll('.spot, .focus').forEach((el) => el.classList.remove('spot', 'focus'));
+}
+
 function showStep(i) {
-    const [text, spot] = STEPS[i];
+    const [text, spot, focus] = STEPS[i];
     const last = i === STEPS.length - 1;
     document.body.classList.add('tutoring');
-    document.querySelectorAll('.spot').forEach((el) => el.classList.remove('spot'));
+    clearMarks();
     if (spot) document.querySelectorAll(spot).forEach((el) => el.classList.add('spot'));
+    const target = focus && document.querySelector(focus);
+    if (target) {
+        target.classList.add('focus');
+        target.scrollIntoView({ block: 'nearest' });
+    }
 
     tutorial.innerHTML = `<p>${text}</p>
+        <small>${i + 1} / ${STEPS.length}</small><br>
         <button id="tut-next">${last ? 'Let’s go!' : 'Next'}</button>
         ${last ? '' : '<button id="tut-skip">Skip</button>'}`;
     document.body.append(tutorial);
@@ -1355,7 +1372,10 @@ function showStep(i) {
 
 // when the tutorial closes, bring every button back
 new MutationObserver(() => {
-    if (!tutorial.isConnected) document.body.classList.remove('tutoring');
+    if (!tutorial.isConnected) {
+        document.body.classList.remove('tutoring');
+        clearMarks();
+    }
 }).observe(document.body, { childList: true });
 
 // ---- Fade from the title into the game ----
@@ -1447,6 +1467,120 @@ function explainBody(type) {
     document.body.append(caption);
     caption.addEventListener('animationend', () => caption.remove());
 }
+
+// ---- Extra discoveries ----
+function countLaunch(type) {
+    discover('t_' + type);
+    let n = 1;
+    try {
+        n += Number(localStorage.getItem('tenebris-launches')) || 0;
+        localStorage.setItem('tenebris-launches', n);
+    } catch { /* count not saved */ }
+    for (const [need, id] of [[5, 'five'], [10, 'ten'], [25, 'many']]) if (n >= need) discover(id);
+}
+
+const BUTTONS = { 'btn-play': 'pause', 'btn-rev': 'rewind', 'btn-step': 'step', 'btn-side': 'side',
+    'btn-scale': 'scale', 'btn-shot': 'photo', 'btn-save': 'keeper', 'btn-share': 'sharer',
+    'btn-flatten': 'flat' };
+document.addEventListener('click', (e) => {
+    const id = BUTTONS[e.target.closest('button')?.id];
+    if (id) discover(id);
+}, true);
+document.getElementById('preset').addEventListener('change', (e) => {
+    if (e.target.value !== 'empty' && e.target.value !== 'earth') discover('s_' + e.target.value);
+});
+
+setInterval(() => {
+    if (paused) return;
+    for (let i = 0; i < w.n; i++) {
+        if (w.mine[i] === undefined) continue;
+        const o = orbitalElements(w, i);
+        if (!o || !o.bound) continue;
+        const laps = Math.abs(w.time - w.mine[i]) / o.period;
+        if (laps < 1) continue;
+        if (laps >= 10) discover('lap10');
+        if (laps >= 50) discover('lap50');
+        if (o.ecc < 0.05) discover('circle');
+        if (o.ecc > 0.8) discover('stretched');
+        if (o.incl > 10 && o.incl < 50) discover('tilted');
+        if (o.incl >= 50 && o.incl < 75) discover('steep');
+        if (o.period < 0.3) discover('quick');
+        if (o.period > 8) discover('slow');
+        if (o.dist > 6) discover('far');
+        if (o.dist < 0.4) discover('near');
+    }
+}, 500);
+
+// ---- Zoom slider in Settings ----
+const zoomLabel = document.createElement('label');
+const zoom = document.createElement('input');
+Object.assign(zoom, { type: 'range', min: -1.8, max: 1, step: 0.02 });
+zoomLabel.append('Zoom', zoom);
+drawer.prepend(zoomLabel);
+
+zoom.addEventListener('input', () => {
+    cam.distance = Math.pow(10, -Number(zoom.value));
+});
+
+// keep the slider matching scroll and pinch zoom
+function syncZoom() {
+    zoom.value = -Math.log10(cam.distance);
+}
+gearBtn.addEventListener('click', syncZoom);
+window.addEventListener('wheel', () => setTimeout(syncZoom), { passive: true });
+syncZoom();
+
+
+// ---- Raka, the space guide ----
+STEPS.unshift(['Hi. I’m Raka, your space guide. Let me show you around.']);
+
+const raka = document.createElement('img');
+raka.id = 'raka';
+raka.src = 'sprites/raka_neutral.png';
+raka.alt = 'Raka';
+raka.onerror = () => { raka.style.display = 'none'; };   // hide until the file exists
+
+// the box is redrawn at each step, so put Raka back each time
+new MutationObserver(() => {
+    if (!tutorial.contains(raka)) tutorial.prepend(raka);
+}).observe(tutorial, { childList: true });
+
+// ---- Raka reacts to first-time moments ----
+const LINES = {
+    discovery: ['happy', 'Your first discovery! It’s saved in your Star Log.'],
+    delete: ['sad', 'Aww, gone already? Space can be a harsh place.'],
+    restart: ['surprised', 'Whoa, a fresh universe! Your Star Log is safe.'],
+    save: ['happy', 'Saved! You can bring this universe back with Load.'],
+    load: ['neutral', 'Welcome back to your saved universe.'],
+    wipe: ['angry', 'Hey! I spent ages writing that Star Log!'],
+};
+let rakaTimer;
+
+function rakaSay(key) {
+    const seenKey = 'tenebris-raka-' + key;
+    if (window.noPopups || tutorial.isConnected) return;
+    try {
+        if (localStorage.getItem(seenKey)) return;
+        localStorage.setItem(seenKey, '1');
+    } catch { /* say it anyway */ }
+
+    document.getElementById('raka-says')?.remove();
+    clearTimeout(rakaTimer);
+    const [face, line] = LINES[key];
+    const box = document.createElement('div');
+    box.id = 'raka-says';
+    box.innerHTML = `<img src="sprites/raka_${face}.png" alt="Raka"><p>${line}</p>`;
+    document.body.append(box);
+    rakaTimer = setTimeout(() => box.remove(), 6000);
+}
+
+document.addEventListener('discovery', () => rakaSay('discovery'));
+for (const [id, key] of [['btn-restart', 'restart'], ['btn-save', 'save'], ['btn-load', 'load']]) {
+    document.getElementById(id).addEventListener('click', () => rakaSay(key));
+}
+document.addEventListener('click', (e) => {
+    if (e.target.textContent === 'Reset Star Log') rakaSay('wipe');
+});
 
 // ---- Main loop ----
 let last = performance.now();
