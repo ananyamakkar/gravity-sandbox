@@ -1692,7 +1692,7 @@ const GREETINGS = [
 const wave = document.createElement('div');
 wave.id = 'raka-wave';
 const bubble = document.createElement('p');
-wave.append(bubble, rakaPicture('raka-wave-img', 'happy'));
+wave.append(bubble, rakaPicture('raka-wave-img', 'neutral'));
 title.append(wave);
 
 let titleShowing = false;
@@ -1960,4 +1960,24 @@ titleSettings.querySelector('button').addEventListener('click', () => {
     for (const slider of gameSliders) {
         if (slider.dataset.kind) slider.value = getVolume(slider.dataset.kind);
     }
+});
+
+// ---- My Universes on the title screen ----
+const titleUni = document.createElement('button');
+titleUni.id = 't-uni';
+titleUni.title = 'My Universes';
+titleUni.setAttribute('aria-label', 'My Universes');
+title.append(titleUni);
+
+const saveRow = uni.querySelector('.uni-new');
+titleUni.addEventListener('click', () => {
+    showUniverses();
+    saveRow.hidden = true;      // nothing to save from the title screen
+    uni.hidden = false;
+});
+uniBtn.addEventListener('click', () => { saveRow.hidden = false; });
+
+// after opening or creating a universe, leave the title screen
+uni.addEventListener('click', (e) => {
+    if (uni.hidden && e.target.id !== 'uni-close') title.remove();
 });
