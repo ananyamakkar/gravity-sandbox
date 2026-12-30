@@ -1281,18 +1281,26 @@ function fillPopup(box, heading, parts, onClose) {
 }
 
 fillPopup(help.querySelector('.help-box'), 'HOW TO PLAY', [
-    ['Your goal', 'Experiment with gravity and unlock all 10 entries in the Star Log.'],
-    ['First launch', 'Press Play. Pick a body in the Control Panel, then press on empty space, drag and release. It flies the opposite way to your drag, like a slingshot.'],
-    ['Aiming', 'The dashed line shows the path. ORBIT, CRASH or ESCAPE is a guess based on the heaviest body. The bar shows how powerful your launch is.'],
-    ['Making an orbit', 'Start away from the Sun and launch sideways, not towards it. Too slow falls in; too fast flies away.'],
-    ['Tools', 'Launch creates bodies. Select shows details about one. Move drags it elsewhere. Delete removes it.'],
-    ['Top of the screen', 'Pause or play, and restart. The clock counts simulated years.'],
-    ['Control Panel', 'Speed, body type, mass and inclination (tilt). Launch settings changes height, strength and aim length. Adjust view changes the camera. Advanced has physics and science tools; you can ignore it.'],
-    ['Right side', 'Screenshot, copy a share link, save and load.'],
-    ['Mouse and keyboard', 'Scroll to zoom. Right-drag to rotate. Shift+drag to move the view. Space to pause.'],
-    ['Touchscreen', 'One finger uses your tool. Pinch to zoom. Drag two fingers to rotate.'],
-    ['Lost?', 'Press Restart, or Home. Your Star Log is kept unless you reset it in Settings.'],
-    ['Discovery hints', 'Open the Star Log. Each locked card tells you what to try.'],
+    ['Basic Controls', [
+        '★ Launch: Press on empty space, drag and release.',
+        '★ Zoom: Scroll or pinch.',
+        '★ Rotate the view: Right-drag, or drag with two fingers.',
+        '★ Move the view: Shift+drag with a mouse.',
+        '★ Pause or play: Space key.',
+    ].join('<br>')],
+    ['Control Panel', [
+        '★ Speed: How fast time passes.',
+        '★ Launch body: Choose a celestial body.',
+        '★ Mass: Controls how heavy the selected body is. Heavier bodies pull harder.',
+        '★ Inclination: Tilts the launch above or below the grid.',
+        '★ Launch settings: Change the starting height, launch strength and aim line length.',
+        '★ Adjust view: Change the camera angle.',
+        '★ Advanced: Simulate specific ready-made scenarios.',
+    ].join('<br>')],
+    ['Star Log', [
+        '★ Discoveries: Unlocked by experimenting. Locked cards provide hints.',
+        '★ Encyclopaedia: Teaches about different celestial bodies and astronomical phenomena.',
+    ].join('<br>')],
 ], () => { help.hidden = true; });
 
 const credits = document.createElement('div');
@@ -1512,6 +1520,47 @@ setInterval(() => {
     }
 }, 500);
 
+setInterval(() => {
+    if (paused) return;
+    const suns = [], moons = {};
+    for (let i = 0; i < w.n; i++) {
+        if (w.mine[i] === undefined) continue;
+        const o = orbitalElements(w, i);
+        if (!o || !o.bound) continue;
+        const laps = Math.abs(w.time - w.mine[i]) / o.period;
+        if (laps < 1) continue;
+        const m = w.mass[i], b = { ...o, m };
+        if (laps >= 100) discover('lap100');
+        if (o.ecc < 0.01) discover('perfect');
+        if (o.incl > 150 && o.ecc > 0.6) discover('rebel');
+        if (m >= 5e-4 && m < 0.01 && laps >= 10) discover('king');
+        if (m < 1e-12 && o.ecc > 0.8 && o.peri < 0.4) discover('sungrazer');
+        if (w.mass[o.dominant] > 0.05) suns.push(b);
+        else if (w.mass[o.dominant] < 0.01) {
+            (moons[o.dominant] ||= []).push(b);
+            if (o.incl > 150) discover('retromoon');
+            if (o.incl > 75 && o.incl < 105) discover('polarmoon');
+            if (laps >= 10) discover('longmoon');
+        }
+    }
+    for (const [need, id] of [[3, 'trio'], [5, 'family'], [8, 'court']]) if (suns.length >= need) discover(id);
+    for (const list of Object.values(moons)) {
+        if (list.length >= 2) discover('twomoons');
+        if (list.length >= 3) discover('threemoons');
+    }
+    const double = (a, b) => Math.abs(b.period / a.period - 2) < 0.04;
+    for (const a of suns) for (const b of suns) {
+        if (a === b) continue;
+        if (a.incl < 30 && b.incl > 150) discover('traffic');
+        if (a.incl < 10 && b.incl > 75 && b.incl < 105) discover('cross');
+        if (Math.abs(a.a - b.a) / a.a < 0.02) discover('shared');
+        if (double(a, b)) {
+            discover('resonance');
+            if (suns.some((c) => double(b, c))) discover('chain');
+        }
+    }
+}, 500);
+
 // ---- Zoom slider in Settings ----
 const zoomLabel = document.createElement('label');
 const zoom = document.createElement('input');
@@ -1533,7 +1582,7 @@ syncZoom();
 
 
 // ---- Raka, the space guide ----
-STEPS.unshift(['Hi. I’m Raka, your space guide. Let me show you around.']);
+STEPS.unshift(['I’m Raka. I’ll show you around. Something tells me you’ll manage.']);
 
 const raka = document.createElement('img');
 raka.id = 'raka';
@@ -1548,12 +1597,12 @@ new MutationObserver(() => {
 
 // ---- Raka reacts to first-time moments ----
 const LINES = {
-    discovery: ['happy', 'Your first discovery! It’s saved in your Star Log.'],
-    delete: ['sad', 'Aww, gone already? Space can be a harsh place.'],
-    restart: ['surprised', 'Whoa, a fresh universe! Your Star Log is safe.'],
-    save: ['happy', 'Saved! You can bring this universe back with Load.'],
-    load: ['neutral', 'Welcome back to your saved universe.'],
-    wipe: ['angry', 'Hey! I spent ages writing that Star Log!'],
+    discovery: ['happy', 'Your first discovery. Right on schedule.'],
+    delete: ['neutral', 'Ah. You chose that one.'],
+    restart: ['neutral', 'A new universe. Let’s see if this one goes differently.'],
+    save: ['happy', 'Keep that one. Some universes don’t come twice.'],
+    load: ['neutral', 'Back again. I thought you might be.'],
+    wipe: ['neutral', 'Erasing the Log. That’s all right. I remember it.'],
 };
 let rakaTimer;
 
@@ -1587,15 +1636,15 @@ document.addEventListener('click', (e) => {
 
 // ---- More Raka moments ----
 Object.assign(LINES, {
-    sun: ['angry', 'Did you just delete the SUN?!'],
-    escape: ['surprised', 'There it goes! It’s not coming back.'],
-    collision: ['surprised', 'Boom! Two became one.'],
-    torn: ['sad', 'It got too close…'],
-    idle: ['neutral', 'Stuck? Try dragging sideways to the Sun.'],
-    crashes: ['neutral', 'Need a tip? Launch farther out, and sideways.'],
-    ten: ['happy', '10 discoveries! Look at you, space explorer!'],
-    quarter: ['happy', '25 discoveries! You’re halfway there.'],
-    fifty: ['happy', 'All 50! You know this universe better than I do.'],
+    sun: ['surprised', 'The Sun. Bold. Even I didn’t expect that so soon.'],
+    escape: ['neutral', 'It won’t be back. Most things that leave don’t.'],
+    collision: ['neutral', 'Right on time.'],
+    torn: ['sad', 'Too close. Closeness does that sometimes.'],
+    idle: ['neutral', 'Take your time. Or drag sideways to the Sun.'],
+    crashes: ['neutral', 'A consistent method. Try farther out, and sideways.'],
+    ten: ['happy', 'Ten discoveries. You’re following the plan nicely.'],
+    quarter: ['happy', 'Twenty-five. Halfway. I almost told you sooner.'],
+    fifty: ['happy', 'All fifty. Now you know what I know. Almost.'],
 });
 
 let crashTimes = [];
@@ -1634,12 +1683,11 @@ function rakaPicture(id, face) {
     return img;
 }
 const GREETINGS = [
-    'Welcome back, space explorer!',
-    'The universe missed you. Well, I did.',
-    'Ready to throw some planets around?',
-    'Your Star Log still has secrets.',
-    'Please be gentle with the Sun this time.',
-    'I polished the stars while you were gone.',
+    'You’re back. I expected you.',
+    'Don’t look so surprised. I always wait.',
+    'The universe missed you. I merely noticed.',
+    'Your Star Log still has secrets. So do I.',
+    'Do be gentle with the Sun. Or don’t. I have a plan either way.',
 ];
 const wave = document.createElement('div');
 wave.id = 'raka-wave';
@@ -1659,7 +1707,6 @@ function greet() {
 }
 new MutationObserver(greet).observe(document.body, { childList: true });
 greet();
-help.querySelector('.help-box').prepend(rakaPicture('raka-help', 'neutral'));
 
 
 // ---- My Universes: several named saves ----

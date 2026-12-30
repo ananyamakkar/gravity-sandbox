@@ -32,6 +32,7 @@ try { found = JSON.parse(localStorage.getItem(KEY)) || []; } catch { found = [];
 
 const make = (tag, props) => Object.assign(document.createElement(tag), props);
 Object.assign(DISCOVERIES, EXTRA);
+found = found.filter((id) => DISCOVERIES[id]);
 const total = Object.keys(DISCOVERIES).length;
 
 const logBtn = make('button', { id: 'btn-log' });
@@ -64,9 +65,12 @@ function render() {
 logBtn.addEventListener('click', () => { panel.hidden = !panel.hidden; });
 render();
 
+let lastUnlock = 0;
 export function discover(id) {
     document.dispatchEvent(new CustomEvent('moment', { detail: id }));
     if (!DISCOVERIES[id] || found.includes(id)) return;
+    if (Date.now() - lastUnlock < 20000) return;
+    lastUnlock = Date.now();
     found.push(id);
         document.dispatchEvent(new CustomEvent('discovery', { detail: found.length }));
     try { localStorage.setItem(KEY, JSON.stringify(found)); } catch { /* not saved */ }
