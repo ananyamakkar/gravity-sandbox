@@ -745,7 +745,7 @@ canvas.addEventListener('pointerup', (e) => {
         if (moved < CLICK_THRESHOLD) {
             const i = pickBody(e.clientX, e.clientY);
             if (tool === 'select') selected = i;
-            else if (tool === 'delete' && i >= 0) { deleteBody(i); rakaSay('delete'); }
+            else if (tool === 'delete' && i >= 0) { const isSun = w.mass[i] > 0.05; deleteBody(i); rakaSay(isSun ? 'sun' : 'delete'); }
         }
     }
     if (mode === 'move') {
@@ -1581,6 +1581,83 @@ for (const [id, key] of [['btn-restart', 'restart'], ['btn-save', 'save'], ['btn
 document.addEventListener('click', (e) => {
     if (e.target.textContent === 'Reset Star Log') rakaSay('wipe');
 });
+
+// ---- More Raka moments ----
+Object.assign(LINES, {
+    sun: ['angry', 'Did you just delete the SUN?!'],
+    escape: ['surprised', 'There it goes! It’s not coming back.'],
+    collision: ['surprised', 'Boom! Two became one.'],
+    torn: ['sad', 'It got too close…'],
+    idle: ['neutral', 'Stuck? Try dragging sideways to the Sun.'],
+    crashes: ['neutral', 'Need a tip? Launch farther out, and sideways.'],
+    ten: ['happy', '10 discoveries! Look at you, space explorer!'],
+    quarter: ['happy', '25 discoveries! You’re halfway there.'],
+    fifty: ['happy', 'All 50! You know this universe better than I do.'],
+});
+
+let crashTimes = [];
+let lastLaunch = Date.now();
+
+document.addEventListener('moment', (e) => {
+    const id = e.detail;
+    if (id.startsWith('t_')) lastLaunch = Date.now();          // a body was launched
+    if (id === 'escape' || id === 'torn') rakaSay(id);
+    if (id === 'collision') {
+        const now = Date.now();
+        crashTimes = [...crashTimes.filter((t) => now - t < 40000), now];
+        rakaSay(crashTimes.length >= 3 ? 'crashes' : 'collision');
+    }
+});
+
+document.addEventListener('discovery', () => setTimeout(() => {
+    let count = 0;
+    try { count = JSON.parse(localStorage.getItem('gravity-sandbox-starlog')).length; } catch { /* none yet */ }
+    if (count >= 50) rakaSay('fifty');
+    else if (count >= 25) rakaSay('quarter');
+    else if (count >= 10) rakaSay('ten');
+}, 6500));
+
+setInterval(() => {
+    if (title.isConnected || paused) lastLaunch = Date.now();  // only count game time
+    else if (Date.now() - lastLaunch > 30000) rakaSay('idle');
+}, 1000);
+
+// Raka on the title screen and in How to play
+function rakaPicture(id, face) {
+    const img = document.createElement('img');
+    img.id = id;
+    img.src = `sprites/raka_${face}.png`;
+    img.alt = 'Raka';
+    return img;
+}
+const GREETINGS = [
+    'Welcome back, space explorer!',
+    'The universe missed you. Well, I did.',
+    'Ready to throw some planets around?',
+    'Your Star Log still has secrets.',
+    'Please be gentle with the Sun this time.',
+    'I polished the stars while you were gone.',
+];
+const wave = document.createElement('div');
+wave.id = 'raka-wave';
+const bubble = document.createElement('p');
+wave.append(bubble, rakaPicture('raka-wave-img', 'happy'));
+title.append(wave);
+
+let titleShowing = false;
+function greet() {
+    if (title.isConnected === titleShowing) return;
+    titleShowing = title.isConnected;
+    if (!titleShowing) return;
+    let played = false;
+    try { played = localStorage.getItem('tenebris-tutorial') === '1'; } catch { /* treat as new */ }
+    wave.hidden = !played;                      // not on the very first visit
+    bubble.textContent = GREETINGS[Math.floor(Math.random() * GREETINGS.length)];
+}
+new MutationObserver(greet).observe(document.body, { childList: true });
+greet();
+help.querySelector('.help-box').prepend(rakaPicture('raka-help', 'neutral'));
+
 
 // ---- Main loop ----
 let last = performance.now();

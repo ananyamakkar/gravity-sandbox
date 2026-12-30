@@ -643,3 +643,17 @@ body.tutoring #caption { bottom: 320px; }
   border: 4px solid #e0962f; box-shadow: 6px 6px 0 #000; }
 #raka-says img { width: 80px; height: 80px; object-fit: contain; image-rendering: pixelated; }
 #raka-says p { margin: 0; font-size: 20px; }
+
+#raka-wave { position: absolute; right: 6%; bottom: 8%; width: 220px;
+  display: flex; flex-direction: column; align-items: center; gap: 12px; }
+#raka-wave[hidden] { display: none; }
+#raka-wave p { position: relative; margin: 0; padding: 10px 12px; font-size: 20px;
+  background: #15121b; color: #e3d9bd; border: 4px solid #e0962f;
+  box-shadow: 4px 4px 0 #000; }
+#raka-wave p::after { content: ''; position: absolute; left: 50%; top: 100%;
+  transform: translateX(-50%); border: 8px solid transparent; border-top-color: #e0962f; }
+#raka-wave-img { width: 140px; image-rendering: pixelated;
+  animation: bob 1.6s ease-in-out infinite alternate; }
+#raka-help { display: block; width: 90px; margin: 0 auto 8px; image-rendering: pixelated; }
+@keyframes bob { to { transform: translateY(-12px); } }
+@media (max-width: 700px) { #raka-wave { display: none; } }

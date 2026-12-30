@@ -65,6 +65,7 @@ logBtn.addEventListener('click', () => { panel.hidden = !panel.hidden; });
 render();
 
 export function discover(id) {
+    document.dispatchEvent(new CustomEvent('moment', { detail: id }));
     if (!DISCOVERIES[id] || found.includes(id)) return;
     found.push(id);
         document.dispatchEvent(new Event('discovery'));
