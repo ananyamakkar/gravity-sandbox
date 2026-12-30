@@ -1225,6 +1225,7 @@ for (const [kind, text] of [['sfx', 'Sound effects'], ['music', 'Music']]) {
     const slider = document.createElement('input');
     Object.assign(slider, { type: 'range', min: 0, max: 1, step: 0.05 });
     slider.value = getVolume(kind);
+    slider.dataset.kind = kind;
     slider.addEventListener('input', () => setVolume(kind, Number(slider.value)));
     label.append(text, slider);
     drawer.append(label);
@@ -1574,7 +1575,9 @@ function rakaSay(key) {
     rakaTimer = setTimeout(() => box.remove(), 6000);
 }
 
-document.addEventListener('discovery', () => rakaSay('discovery'));
+document.addEventListener('discovery', (e) => {
+    if (e.detail === 1) rakaSay('discovery');   // only for the very first one ever
+});
 for (const [id, key] of [['btn-restart', 'restart'], ['btn-save', 'save'], ['btn-load', 'load']]) {
     document.getElementById(id).addEventListener('click', () => rakaSay(key));
 }
@@ -1658,6 +1661,99 @@ new MutationObserver(greet).observe(document.body, { childList: true });
 greet();
 help.querySelector('.help-box').prepend(rakaPicture('raka-help', 'neutral'));
 
+
+// ---- My Universes: several named saves ----
+const UNI_KEY = 'tenebris-universes';
+
+function readUniverses() {
+    try {
+        const list = JSON.parse(localStorage.getItem(UNI_KEY));
+        if (list) return list;
+        const old = localStorage.getItem('gravity-sandbox-save');   // your earlier single save
+        return old ? [{ name: 'My first universe', scene: old }] : [];
+    } catch { return []; }
+}
+
+const uni = document.createElement('div');
+uni.id = 'universes';
+uni.hidden = true;
+uni.innerHTML = `<div class="help-box"><h2>MY UNIVERSES</h2>
+  <div class="uni-new"><input id="uni-name" maxlength="30" placeholder="Name this universe">
+  <button id="uni-save">Save current</button></div>
+  <div id="uni-list"></div>
+  <button id="uni-fresh">+ New sandbox</button> <button id="uni-close">Close</button></div>`;
+document.body.append(uni);
+const $u = (id) => uni.querySelector('#' + id);
+
+function writeUniverses(list) {
+    try { localStorage.setItem(UNI_KEY, JSON.stringify(list)); }
+    catch { alert('Sorry, this browser could not save.'); }
+    showUniverses();
+}
+
+function showUniverses() {
+    const list = readUniverses();
+    $u('uni-list').replaceChildren(...list.map((u, i) => {
+        const row = document.createElement('div');
+        row.className = 'uni-row';
+        const name = document.createElement('span');
+        name.textContent = u.name;
+        const open = document.createElement('button');
+        open.textContent = 'Open';
+        open.onclick = () => {
+            history.replaceState(null, '', '#' + u.scene);
+            loadFromHash();
+            uni.hidden = true;
+            rakaSay('load');
+        };
+        const del = document.createElement('button');
+        del.textContent = 'Delete';
+        del.onclick = () => {
+            if (confirm(`Delete "${u.name}"?`)) writeUniverses(list.filter((_, k) => k !== i));
+        };
+        row.append(name, open, del);
+        return row;
+    }));
+}
+
+$u('uni-save').onclick = () => {
+    const list = readUniverses();
+    const name = $u('uni-name').value.trim() || `Universe ${list.length + 1}`;
+    const scene = encodeScene(w, {
+        speed, gain: launchGain, trueScale, method, collisionMode,
+        cam: { target: cam.target, yaw: cam.yaw, pitch: cam.pitch, distance: cam.distance },
+    });
+    const same = list.findIndex((u) => u.name === name);
+    if (same >= 0 && !confirm(`Replace "${name}"?`)) return;
+    if (same >= 0) list[same] = { name, scene };
+    else list.push({ name, scene });
+    $u('uni-name').value = '';
+    writeUniverses(list);
+    discover('keeper');
+    rakaSay('save');
+};
+
+$u('uni-fresh').onclick = () => {
+    if (!confirm('Start a new sandbox? Unsaved changes will be lost.')) return;
+    history.replaceState(null, '', location.pathname);
+    const preset = document.getElementById('preset');
+    preset.value = 'empty';
+    preset.dispatchEvent(new Event('change'));
+    uni.hidden = true;
+};
+$u('uni-close').onclick = () => { uni.hidden = true; };
+
+// typing a name must not pause the game
+$u('uni-name').addEventListener('keydown', (e) => e.stopPropagation());
+
+const uniBtn = document.createElement('button');
+uniBtn.id = 'btn-uni';
+uniBtn.dataset.tip = 'My Universes';
+uniBtn.setAttribute('aria-label', 'My Universes');
+uniBtn.onclick = () => { showUniverses(); uni.hidden = false; };
+corner.append(uniBtn);
+document.getElementById('btn-save').hidden = true;
+document.getElementById('btn-load').hidden = true;
 
 // ---- Main loop ----
 let last = performance.now();
@@ -1773,3 +1869,48 @@ function frame(now) {
     requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+// ---- Settings on the title screen ----
+const titleGear = document.createElement('button');
+titleGear.id = 't-gear';
+titleGear.setAttribute('aria-label', 'Settings');
+
+const titleSettings = document.createElement('div');
+titleSettings.id = 't-settings';
+titleSettings.hidden = true;
+titleSettings.innerHTML = `
+  <div class="help-box">
+    <h2>Settings</h2>
+    <label>Music <input type="range" data-kind="music" min="0" max="1" step="0.05"></label>
+    <label>Sound effects <input type="range" data-kind="sfx" min="0" max="1" step="0.05"></label>
+    <label class="check"><input type="checkbox"> Discovery pop-ups</label>
+    <button>Close</button>
+  </div>`;
+title.append(titleGear, titleSettings);
+
+// the same pop-up switch as the one in the game
+const popupSwitch = [...drawer.querySelectorAll('label.check')]
+    .find((label) => label.textContent.includes('Discovery pop-ups')).querySelector('input');
+const popupBox = titleSettings.querySelector('input[type="checkbox"]');
+popupBox.addEventListener('change', () => {
+    popupSwitch.checked = popupBox.checked;
+    popupSwitch.dispatchEvent(new Event('change'));
+});
+
+const titleSliders = titleSettings.querySelectorAll('input[type="range"]');
+for (const slider of titleSliders) {
+    slider.addEventListener('input', () => setVolume(slider.dataset.kind, Number(slider.value)));
+}
+
+// keep both sets of controls showing the same values
+titleGear.addEventListener('click', () => {
+    for (const slider of titleSliders) slider.value = getVolume(slider.dataset.kind);
+    popupBox.checked = popupSwitch.checked;
+    titleSettings.hidden = false;
+});
+titleSettings.querySelector('button').addEventListener('click', () => {
+    titleSettings.hidden = true;
+    const gameSliders = drawer.querySelectorAll('input[type="range"]');
+    for (const slider of gameSliders) {
+        if (slider.dataset.kind) slider.value = getVolume(slider.dataset.kind);
+    }
+});

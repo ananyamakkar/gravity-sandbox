@@ -68,7 +68,7 @@ export function discover(id) {
     document.dispatchEvent(new CustomEvent('moment', { detail: id }));
     if (!DISCOVERIES[id] || found.includes(id)) return;
     found.push(id);
-        document.dispatchEvent(new Event('discovery'));
+        document.dispatchEvent(new CustomEvent('discovery', { detail: found.length }));
     try { localStorage.setItem(KEY, JSON.stringify(found)); } catch { /* not saved */ }
     render();
     play('discovery');
