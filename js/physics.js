@@ -1,5 +1,7 @@
 export const G = 4 * Math.PI * Math.PI; // AU^3 / (Msun * yr^2)
 
+const KEYS = ['px','py','pz','vx','vy','vz','ax','ay','az','mass','radius'];
+
 export function createWorld(capacity = 512) {
   const f = () => new Float64Array(capacity);
   return {
@@ -30,18 +32,20 @@ export function addBody(w, { pos, vel, mass, radius = 0, color = null }) {
   return i;
 }
 
-export function removeBody(w, j) {
+// Moves the last body into slot j, shrinking the world by one
+function fillSlot(w, j) {
   const last = w.n - 1;
-  if (j !== last) {
-    for (const key of ['px','py','pz','vx','vy','vz','ax','ay','az','mass','radius']) {
-      w[key][j] = w[key][last];
-    }
-  }
-  w.mine[j] = w.mine[last];
+  if (j !== last) for (const key of KEYS) w[key][j] = w[key][last];
   w.color[j] = w.color[last];
   w.color[last] = null;
   w.n--;
   computeAccelerations(w);
+}
+
+export function removeBody(w, j) {
+  const last = w.n - 1;
+  w.mine[j] = w.mine[last];
+  fillSlot(w, j);
   return { removed: j, moved: last };
 }
 
@@ -88,9 +92,7 @@ export function cloneWorld(w) {
   c.softening = w.softening;
   c.gr = w.gr;   // <-- the new line
   c.time = w.time;
-  for (const key of ['px','py','pz','vx','vy','vz','ax','ay','az','mass','radius']) {
-    c[key].set(w[key]);
-  }
+  for (const key of KEYS) c[key].set(w[key]);
   return c;
 }
 
@@ -335,17 +337,7 @@ function mergeBodies(w, i, j, events) {
     };
     events.push(ev);
 
-    // Remove j by moving the last body into its slot
-    const last = w.n - 1;
-    if (j !== last) {
-        for (const key of ['px','py','pz','vx','vy','vz','ax','ay','az','mass','radius']) {
-            w[key][j] = w[key][last];
-        }
-    }
-    w.color[j] = w.color[last];
-    w.color[last] = null;
-    w.n--;
-    computeAccelerations(w);
+    fillSlot(w, j);
 
     // what this merge changed: used by the conservation readout
     const after = diagnostics(w);

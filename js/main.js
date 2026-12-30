@@ -1,4 +1,3 @@
-import { createCamera, project, unproject } from './camera.js';
 import { createRenderer } from './renderer2d.js';
 import { createWorld, addBody, removeBody, computeAccelerations, step, predictPath,
          diagnostics, radiusFromMass, handleCollisions, adaptiveDt } from './physics.js';
@@ -8,6 +7,7 @@ import { encodeScene, decodeScene } from './share.js';
 import { findRocheBreak } from './roche.js';
 import { discover, checkOrbits, checkSlingshot, resetLog, BODIES } from './discover.js';
 import { play, getVolume, setVolume } from './sound.js';
+import { createCamera, project, unproject } from './math3d.js';
 
 
 const canvas = document.getElementById('view');

@@ -1,5 +1,5 @@
-import { project, viewMatrix } from './camera.js';
-import { mulMat, mulMatVec } from './vec3.js';
+import { project, viewMatrix } from './math3d.js';
+import { mulMat, mulMatVec } from './math3d.js';
 import { findDominant } from './orbits.js';
 
 const clock = () => (window.calm ? 0 : performance.now());   // frozen when "Reduce motion" is on

@@ -1,19 +1,5 @@
 import { play } from './sound.js';
-import { EXTRA } from './extra.js';
-import { DETAILS } from './details.js';
-
-const DISCOVERIES = {
-    orbit: { title: 'First orbit', hint: 'Go sideways, not straight.', fact: 'The space station circles Earth about 16 times a day.' },
-    oval: { title: 'Oval orbit', hint: 'A bit too fast, or too slow.', fact: 'Halley’s comet has a very stretched orbit, about 76 years long.' },
-    escape: { title: 'Escape', hint: 'Never come back.', fact: 'Voyager 1 is moving fast enough to leave the Solar System.' },
-    collision: { title: 'Collision', hint: 'Two become one.', fact: 'Our Moon probably formed after something huge hit the early Earth.' },
-    bounce: { title: 'Bounce', hint: 'Change the collision rules.', fact: 'Saturn’s ring particles gently bump into each other all the time.' },
-    torn: { title: 'Torn apart', hint: 'Don’t get too close.', fact: 'In 1992, Jupiter’s gravity pulled comet Shoemaker-Levy 9 into pieces.' },
-    backwards: { title: 'Backwards orbit', hint: 'Go against the flow.', fact: 'Neptune’s big moon Triton orbits backwards.' },
-    polar: { title: 'Over the poles', hint: 'Tilt it all the way.', fact: 'Many Earth-watching satellites fly over the poles to see the whole planet.' },
-    moon: { title: 'Moon', hint: 'A planet needs a friend.', fact: 'Our Moon drifts about 3.8 cm farther away every year.' },
-    slingshot: { title: 'Slingshot', hint: 'Borrow speed from a giant.', fact: 'Voyager 2 used planets as slingshots to reach Neptune.' },
-};
+import { DISCOVERIES } from './discoveries.js';
 
 export const BODIES = {
     star: ['Sun-like star', 'A Sun-like star is a huge ball of hot gas that shines by fusing hydrogen into helium. Our Sun is one.'],
@@ -32,7 +18,6 @@ let found = [];
 try { found = JSON.parse(localStorage.getItem(KEY)) || []; } catch { found = []; }
 
 const make = (tag, props) => Object.assign(document.createElement(tag), props);
-Object.assign(DISCOVERIES, EXTRA);
 found = found.filter((id) => DISCOVERIES[id]);
 const total = Object.keys(DISCOVERIES).length;
 
@@ -50,7 +35,7 @@ function openDetail(id) {
     const d = DISCOVERIES[id];
     const box = make('div', { className: 'help-box' });
     box.append(make('h2', { textContent: d.title }),
-               make('p', { textContent: DETAILS[id] || '' }),
+               make('p', { textContent: d.detail || '' }),
                make('h3', { textContent: 'Did you know?' }),
                make('p', { textContent: d.fact }),
                make('button', { textContent: 'Close', onclick: () => { detail.hidden = true; } }));
@@ -105,16 +90,22 @@ export function discover(id) {
     if (Date.now() - lastUnlock < 20000) return;
     lastUnlock = Date.now();
     found.push(id);
-        document.dispatchEvent(new CustomEvent('discovery', { detail: found.length }));
+    document.dispatchEvent(new CustomEvent('discovery', { detail: found.length }));
     try { localStorage.setItem(KEY, JSON.stringify(found)); } catch { /* not saved */ }
     render();
     play('discovery');
-        if (window.noPopups) return;       // still saved, just no card
+    if (window.noPopups) {             // still saved and dings, but no card
+        unseen = true;                 // puts the ! on the Star Log button
+        render();
+        return;
+    }
 
     const card = make('div', { className: 'card' });
     card.append(make('h3', { textContent: 'NEW DISCOVERY!' }),
                 make('b', { textContent: DISCOVERIES[id].title }),
                 make('p', { textContent: DISCOVERIES[id].fact }));
+    card.append(
+        make('button', { textContent: 'Hide discovery popups?', onclick: popupsOff }));
     stack.append(card);
     setTimeout(() => card.remove(), 8000);
 }

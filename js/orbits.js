@@ -1,5 +1,5 @@
 import { G } from './physics.js';
-import { cross, dot, length, normalize, add, scale } from './vec3.js';
+import { cross, dot, length, normalize, add, scale } from './math3d.js';
 
 export const AU_YR_TO_KMS = 4.740470446;   // 1 AU/yr in km/s
 const TWO_PI = Math.PI * 2;
