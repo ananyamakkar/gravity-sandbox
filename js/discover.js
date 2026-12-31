@@ -1,5 +1,6 @@
 import { play } from './sound.js';
 import { DISCOVERIES } from './discoveries.js';
+import { BODY_MORE, SCENARIOS, PHENOMENA, RELATED } from './encyclopaedia.js';
 
 export const BODIES = {
     star: ['Sun-like star', 'A Sun-like star is a huge ball of hot gas that shines by fusing hydrogen into helium. Our Sun is one.'],
@@ -12,6 +13,9 @@ export const BODIES = {
     custom: ['Custom body', 'A custom body has the mass you chose. The more mass it has, the harder it pulls.'],
 };
 let tab = 'discoveries';
+let bookTab = 'Bodies';
+const CARD_SPRITES = { star: 'sun', reddwarf: 'red-dwarf', giant: 'giant', rocky: 'rocky',
+    moon: 'moon', asteroid: 'asteroid', comet: 'comet' };
 
 const KEY = 'gravity-sandbox-starlog';
 let found = [];
@@ -38,9 +42,57 @@ function openDetail(id) {
                make('p', { textContent: d.detail || '' }),
                make('h3', { textContent: 'Did you know?' }),
                make('p', { textContent: d.fact }),
+               ...(RELATED[id] ? [make('button', { textContent: `Read about: ${RELATED[id]}`,
+                   onclick: () => showEntry(RELATED[id]) })] : []),
                make('button', { textContent: 'Close', onclick: () => { detail.hidden = true; } }));
     detail.replaceChildren(box);
     detail.hidden = false;
+}
+
+function showEntry(name) {
+    detail.hidden = true;
+    tab = 'book';
+    bookTab = 'Phenomena';
+    panel.hidden = false;
+    render();
+    const box = [...panel.querySelectorAll('.card')]
+        .find((c) => c.querySelector('h3').textContent === name);
+    box?.classList.add('focus');
+    box?.scrollIntoView({ block: 'center' });
+}
+
+function loadScenario(key) {
+    const select = document.getElementById('preset');
+    select.value = key;
+    select.dispatchEvent(new Event('change'));
+    panel.hidden = true;
+}
+
+function bookEntries(card) {
+    const sub = make('div', { className: 'tabs sub' });
+    for (const name of ['Bodies', 'Scenarios', 'Phenomena']) {
+        sub.append(make('button', { textContent: name, className: bookTab === name ? 'on' : '',
+            onclick: () => { bookTab = name; panel.scrollTop = 0; render(); } }));
+    }
+    let cards;
+    if (bookTab === 'Bodies') {
+        cards = Object.entries(BODIES).filter(([id]) => id !== 'custom').map(([id, [name, text]]) => {
+            const box = card(name, `${text} ${BODY_MORE[id]}`);
+            box.prepend(make('img', { className: 'sprite', src: `sprites/${CARD_SPRITES[id]}.png`, alt: '',
+                onerror: (e) => e.target.remove() }));
+            return box;
+        });
+    } else if (bookTab === 'Scenarios') {
+        cards = SCENARIOS.map(([name, text, key]) => {
+            const box = card(name, text);
+            box.append(make('button', { className: 'try', textContent: 'Try it',
+                onclick: () => loadScenario(key) }));
+            return box;
+        });
+    } else {
+        cards = PHENOMENA.map(([name, text]) => card(name, text));
+    }
+    return [sub, ...cards];
 }
 
 function popupsOff() {
@@ -67,7 +119,7 @@ function render() {
         return box;
     };
     const entries = tab === 'book'
-        ? Object.values(BODIES).map(([name, text]) => card(name, text, false))
+        ? bookEntries(card)
         : Object.entries(DISCOVERIES).map(([id, d]) => {
             if (!found.includes(id)) return card('???', d.hint, true);
             const box = card(d.title, d.fact, false);

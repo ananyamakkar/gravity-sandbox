@@ -1257,10 +1257,6 @@ function addButton(text, action) {
     button.addEventListener('click', action);
     drawer.append(button);
 }
-addButton('Full screen', () => {
-    if (document.fullscreenElement) document.exitFullscreen();
-    else document.documentElement.requestFullscreen?.();
-});
 addButton('Reset Star Log', () => {
     if (confirm('Erase all your discoveries?')) resetLog();
 });
@@ -1295,7 +1291,7 @@ fillPopup(help.querySelector('.help-box'), 'HOW TO PLAY', [
         '★ Inclination: Tilts the launch above or below the grid.',
         '★ Launch settings: Change the starting height, launch strength and aim line length.',
         '★ Adjust view: Change the camera angle.',
-        '★ Advanced: Simulate specific ready-made scenarios.',
+        '★ Specific scenarios: Simulate advanced ready-made conditions.',
     ].join('<br>')],
     ['Star Log', [
         '★ Discoveries: Unlocked by experimenting. Locked cards provide hints.',
@@ -1929,19 +1925,9 @@ titleSettings.innerHTML = `
     <h2>Settings</h2>
     <label>Music <input type="range" data-kind="music" min="0" max="1" step="0.05"></label>
     <label>Sound effects <input type="range" data-kind="sfx" min="0" max="1" step="0.05"></label>
-    <label class="check"><input type="checkbox"> Discovery pop-ups</label>
     <button>Close</button>
   </div>`;
 title.append(titleGear, titleSettings);
-
-// the same pop-up switch as the one in the game
-const popupSwitch = [...drawer.querySelectorAll('label.check')]
-    .find((label) => label.textContent.includes('Discovery pop-ups')).querySelector('input');
-const popupBox = titleSettings.querySelector('input[type="checkbox"]');
-popupBox.addEventListener('change', () => {
-    popupSwitch.checked = popupBox.checked;
-    popupSwitch.dispatchEvent(new Event('change'));
-});
 
 const titleSliders = titleSettings.querySelectorAll('input[type="range"]');
 for (const slider of titleSliders) {
@@ -1951,7 +1937,6 @@ for (const slider of titleSliders) {
 // keep both sets of controls showing the same values
 titleGear.addEventListener('click', () => {
     for (const slider of titleSliders) slider.value = getVolume(slider.dataset.kind);
-    popupBox.checked = popupSwitch.checked;
     titleSettings.hidden = false;
 });
 titleSettings.querySelector('button').addEventListener('click', () => {
@@ -1980,4 +1965,22 @@ uniBtn.addEventListener('click', () => { saveRow.hidden = false; });
 // after opening or creating a universe, leave the title screen
 uni.addEventListener('click', (e) => {
     if (uni.hidden && e.target.id !== 'uni-close') title.remove();
+});
+
+// ---- Full screen icons, under My Universes ----
+const fullBtns = [['btn-full', corner], ['t-full', title]].map(([id, parent]) => {
+    const button = document.createElement('button');
+    button.id = id;
+    button.setAttribute('aria-label', 'Full screen');
+    if (parent === corner) button.dataset.tip = 'Full screen';
+    else button.title = 'Full screen';
+    button.addEventListener('click', () => {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else document.documentElement.requestFullscreen?.();
+    });
+    parent.append(button);
+    return button;
+});
+document.addEventListener('fullscreenchange', () => {
+    for (const button of fullBtns) button.classList.toggle('on', !!document.fullscreenElement);
 });

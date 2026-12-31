@@ -704,3 +704,15 @@ body.tutoring #caption { bottom: 320px; }
   align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, 0.75); }
 #detail[hidden] { display: none; }
 #btn-log.new::after { content: ' !'; color: #a8001c; font-weight: bold; }
+#starlog .tabs.sub button:last-child { margin-left: 0; }
+#starlog .card .sprite { width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; }
+#starlog .card .try { margin-top: 10px; padding: 6px 10px; background: #2a2432;
+  color: #e3d9bd; border: 3px solid #7d7a80; cursor: pointer; }
+
+#btn-full, #t-full { --icon: url('https://cdn.jsdelivr.net/npm/pixelarticons@2.4.2/svg/expand.svg'); }
+#btn-full.on, #t-full.on { --icon: url('https://cdn.jsdelivr.net/npm/pixelarticons@2.4.2/svg/collapse.svg'); }
+#btn-full::before, #t-full::before { content: ''; display: inline-block; width: 24px; height: 24px;
+  vertical-align: middle; background: currentColor;
+  mask: var(--icon) center / contain no-repeat; }
+#title #t-full { position: fixed; top: 130px; right: 12px; width: 48px; height: 48px; padding: 0;
+  display: flex; align-items: center; justify-content: center; border-width: 3px; }
