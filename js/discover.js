@@ -98,7 +98,7 @@ function bookEntries(card) {
 function popupsOff() {
     const box = [...document.querySelectorAll('#drawer label.check')]
         .find((l) => l.textContent.includes('Discovery pop-ups'))?.querySelector('input');
-    if (box?.checked) box.click();     // also saves the setting
+    if (box?.checked) box.click();     
     stack.replaceChildren();
 }
 
@@ -146,8 +146,8 @@ export function discover(id) {
     try { localStorage.setItem(KEY, JSON.stringify(found)); } catch { /* not saved */ }
     render();
     play('discovery');
-    if (window.noPopups) {             // still saved and dings, but no card
-        unseen = true;                 // puts the ! on the Star Log button
+    if (window.noPopups) {             
+        unseen = true;                 
         render();
         return;
     }
@@ -164,7 +164,7 @@ export function discover(id) {
 
 export function checkOrbits(w, orbitalElements) {
     for (let i = 0; i < w.n; i++) {
-        if (w.mine[i] === undefined) continue;      // only bodies you launched
+        if (w.mine[i] === undefined) continue;      
         const o = orbitalElements(w, i);
         if (!o) continue;
         if (!o.bound && o.dist > 3) discover('escape');

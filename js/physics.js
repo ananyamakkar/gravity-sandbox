@@ -145,7 +145,7 @@ export function diagnostics(w) {
   return { energy: ke + pe, ke, pe, P, L, pscale };
 }
 
-// ---- Alternative integrators ----
+// Alternative integrators
 
 // Explicit Euler: the "what not to do" method. It adds energy every step,
 // so orbits spiral outward. Positions use the OLD velocity, velocities use the OLD acceleration.

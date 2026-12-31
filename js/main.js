@@ -9,12 +9,10 @@ import { discover, checkOrbits, checkSlingshot, resetLog, BODIES } from './disco
 import { play, getVolume, setVolume } from './sound.js';
 import { createCamera, project, unproject } from './math3d.js';
 
-
 const canvas = document.getElementById('view');
 const renderer = createRenderer(canvas);
 
-
-// ---- Camera ----
+// camera
 const cam = createCamera();
 function resetCamera() {
     cam.target = [0, 0, 0];
@@ -25,13 +23,11 @@ function resetCamera() {
 let PRESET_DISTANCE = 8;
 resetCamera();
 
-
-// ---- World ----
+// world 
 const w = createWorld();
 let currentPreset = 'earth';
 
-
-// Loads the current scenario and returns it (so callers can read its defaults)
+// loads the current scenario and returns it 
 function initWorld() {
     const p = loadPreset(w, currentPreset);
     PRESET_DISTANCE = p.distance;
@@ -46,11 +42,10 @@ renderer.resize();
 const W = () => window.innerWidth;
 const H = () => window.innerHeight;
 
-
-// ---- Conservation baseline ----
+// conservation baseline 
 let base = diagnostics(w);
-let lostE = 0;              // energy change caused by merges/bounces since the baseline
-let lostL = [0, 0, 0];      // angular momentum change from merges/bounces
+let lostE = 0;           
+let lostL = [0, 0, 0];      
 let merges = 0;
 let bounces = 0;
 function resetBaseline() {
@@ -61,18 +56,16 @@ function resetBaseline() {
     bounces = 0;
 }
 
-
-// ---- Time controls ----
+// time controls 
 const DT = 0.0005;
-const MAX_SUBSTEPS = 1000; // raised from 200 so close encounters can use tiny steps
-let speed = 0.5;             // simulated years per real second
+const MAX_SUBSTEPS = 1000; 
+let speed = 0.5;             
 let paused = false;
 let stepOnce = false;
 const playBtn = document.getElementById('btn-play');
 const stepBtn = document.getElementById('btn-step');
 const speedSlider = document.getElementById('speed');
 const speedLabel = document.getElementById('speed-val');
-
 
 function setPaused(p) {
     paused = p;
@@ -81,8 +74,7 @@ function setPaused(p) {
 playBtn.addEventListener('click', () => setPaused(!paused));
 stepBtn.addEventListener('click', () => { setPaused(true); stepOnce = true; });
 
-
-// Slider is log10(speed): -2 -> 0.01 yr/s, 2 -> 100 yr/s
+// slider is log10(speed): -2 -> 0.01 yr/s, 2 -> 100 yr/s
 function setSpeed(v) {
     speed = v;
     speedSlider.value = Math.log10(v);
@@ -90,15 +82,13 @@ function setSpeed(v) {
 }
 speedSlider.addEventListener('input', () => setSpeed(Math.pow(10, Number(speedSlider.value))));
 
-
-// Selection (declared early because Restart and the scenario dropdown use it)
+// selection (declared early because Restart and the scenario dropdown use it)
 let selected = -1;
-let followIdx = -1; // body the camera is locked onto, or -1
+let followIdx = -1; 
 
-
-// ---- Tools: Launch / Select / Move / Delete ----
+// tools
 let tool = 'launch';
-let moveIdx = -1;      // body currently being dragged by the Move tool
+let moveIdx = -1;      
 const toolBtns = document.querySelectorAll('#tools button');
 toolBtns.forEach((b) => {
     b.addEventListener('click', () => {
@@ -110,8 +100,7 @@ toolBtns.forEach((b) => {
     });
 });
 
-
-// Each scenario can set its natural scale mode, speed and launch strength
+// each scenario can set its natural scale mode, speed and launch strength
 function applyPresetDefaults(p) {
     document.getElementById('relativity').checked = w.gr > 0;
     applyScale(p.trueScale === true);
@@ -120,8 +109,7 @@ function applyPresetDefaults(p) {
     document.getElementById('chaos-note').hidden = !p.chaotic;
 }
 
-
-// Integrator choice, restart, and scenario choice
+// integrator choice, restart, and scenario choice
 let method = 'verlet';
 document.getElementById('method').addEventListener('change', (e) => {
     method = e.target.value;
@@ -145,8 +133,7 @@ document.getElementById('preset').addEventListener('change', (e) => {
     resetBaseline();
 });
 
-
-// Reverse time and adaptive timestep
+// reverse time and adaptive timestep
 let reversed = false;
 let adaptive = true;
 const revBtn = document.getElementById('btn-rev');
@@ -158,7 +145,6 @@ document.getElementById('adaptive').addEventListener('change', (e) => {
     adaptive = e.target.checked;
 });
 
-
 window.addEventListener('keydown', (e) => {
     if (e.code === 'Space') {
         e.preventDefault();
@@ -166,23 +152,22 @@ window.addEventListener('keydown', (e) => {
     }
 });
 
-
-// ---- UI: launch body type + mass ----
-// Masses in solar masses (M☉)
+// UI: launch body type + mass 
+// Masses in solar masses 
 const BODY_TYPES = {
-    star: 1,           // Sun-like
+    star: 1,           
     reddwarf: 0.2,
-    giant: 9.5e-4,     // Jupiter
-    rocky: 3e-6,       // Earth-ish
-    moon: 3.7e-8,      // our Moon
-    asteroid: 4.7e-10, // Ceres
-    comet: 1e-16,      // tiny: gravitationally a test particle
+    giant: 9.5e-4,     
+    rocky: 3e-6,       
+    moon: 3.7e-8,      
+    asteroid: 4.7e-10, 
+    comet: 1e-16,      
 };
+
 let launchMass = BODY_TYPES.rocky;
 const typeSelect = document.getElementById('body-type');
 const massSlider = document.getElementById('mass');
 const massLabel = document.getElementById('mass-val');
-
 
 function fmtMass(m) {
     if (m >= 0.01) return m.toFixed(2) + ' M☉';
@@ -199,7 +184,7 @@ typeSelect.addEventListener('change', () => {
     const m = BODY_TYPES[typeSelect.value];
     if (m !== undefined) setLaunchMass(m); // "custom" keeps the current mass
 });
-// Slider is log10(mass): -17 -> 1e-17 M☉, 1.5 -> ~31 M☉
+// slider is log10(mass): -17 -> 1e-17 M☉, 1.5 -> ~31 M☉
 massSlider.addEventListener('input', () => {
     launchMass = Math.pow(10, Number(massSlider.value));
     massLabel.textContent = fmtMass(launchMass);
@@ -207,8 +192,7 @@ massSlider.addEventListener('input', () => {
 });
 setLaunchMass(launchMass);
 
-
-// ---- UI: inclination slider ----
+// inclination slider
 const inclSlider = document.getElementById('incl');
 const inclLabel = document.getElementById('incl-val');
 let inclination = 0;
@@ -217,8 +201,7 @@ inclSlider.addEventListener('input', () => {
     inclLabel.textContent = inclination + '°';
 });
 
-
-// ---- UI: launch height slider ----
+// launch height slider 
 // The click is projected onto the horizontal plane z = launchHeight.
 const heightSlider = document.getElementById('height');
 const heightLabel = document.getElementById('height-val');
@@ -228,9 +211,8 @@ heightSlider.addEventListener('input', () => {
     heightLabel.textContent = launchHeight.toFixed(2) + ' AU';
 });
 
-
-// ---- UI: launch strength (drag distance in AU -> launch speed in AU/yr) ----
-// Slider is log10(gain): 0 -> x1, 4 -> x10000. Small systems (Earth-Moon) need a big gain.
+// launch strength (drag distance in AU -> launch speed in AU/yr)
+// slider is log10(gain): 0 -> x1, 4 -> x10000. small systems need a big gain.
 const gainSlider = document.getElementById('gain');
 const gainLabel = document.getElementById('gain-val');
 let launchGain = 4;
@@ -241,8 +223,7 @@ function setGain(g) {
 }
 gainSlider.addEventListener('input', () => setGain(Math.pow(10, Number(gainSlider.value))));
 
-
-// ---- UI: trail length (0 = off) ----
+// trail length (0 = off) 
 const trailSlider = document.getElementById('trail');
 const trailLabel = document.getElementById('trail-val');
 trailSlider.addEventListener('input', () => {
@@ -251,20 +232,19 @@ trailSlider.addEventListener('input', () => {
     trailLabel.textContent = n === 0 ? 'off' : n;
 });
 
-
-// ---- UI: softening (log10 of ε in AU) ----
+// softening (log10 of ε in AU)
 const softSlider = document.getElementById('soft');
 const softLabel = document.getElementById('soft-val');
 softSlider.addEventListener('input', () => {
     w.softening = Math.pow(10, Number(softSlider.value));
     softLabel.textContent = w.softening.toExponential(1) + ' AU';
-    computeAccelerations(w); // keep Verlet's stored accelerations consistent
-    resetBaseline();          // the potential energy formula just changed
+    computeAccelerations(w); 
+    resetBaseline();         
 });
 
 
-// ---- Momentum zeroing ----
-// Subtracts the centre-of-mass velocity from every body, so the system's
+// momentum zeroing 
+// subtracts the centre-of-mass velocity from every body, so the system's
 // total momentum is zero and it stops drifting across the screen.
 function zeroMomentum() {
     let mx = 0, my = 0, mz = 0, m = 0;
@@ -288,23 +268,20 @@ document.getElementById('autozero').addEventListener('change', (e) => {
     autoZero = e.target.checked;
 });
 
-
-// ---- UI: camera buttons ----
+// camera buttons
 document.getElementById('btn-top').addEventListener('click', () => { cam.pitch = Math.PI / 2; });
 document.getElementById('btn-side').addEventListener('click', () => { cam.pitch = 0.05; });
 document.getElementById('btn-bottom').addEventListener('click', () => { cam.pitch = -Math.PI / 2; });
 document.getElementById('btn-reset').addEventListener('click', () => { setFollow(-1); resetCamera(); });
 
-
-// ---- UI: slow auto-rotate ----
+// slow auto-rotate 
 let autoRotate = false;
-const AUTO_ROTATE_SPEED = 0.15;   // radians per real second (about 42 s per full turn)
+const AUTO_ROTATE_SPEED = 0.15;   
 document.getElementById('auto-rotate').addEventListener('change', (e) => {
     autoRotate = e.target.checked;
 });
 
-
-// ---- UI: follow camera ----
+// follow camera 
 const followBtn = document.getElementById('btn-follow');
 function setFollow(i) {
     followIdx = i;
@@ -315,15 +292,13 @@ followBtn.addEventListener('click', () => {
     else if (selected >= 0 && selected < w.n) setFollow(selected);
 });
 
-
 const orthoBtn = document.getElementById('btn-ortho');
 orthoBtn.addEventListener('click', () => {
     cam.ortho = !cam.ortho;
     orthoBtn.textContent = cam.ortho ? 'Orthographic' : 'Perspective';
 });
 
-
-// ---- UI: overlay toggles ----
+// overlay toggles 
 document.getElementById('ov-com').addEventListener('change', (e) => {
     renderer.setShowCOM(e.target.checked);
 });
@@ -358,8 +333,7 @@ document.getElementById('ov-nebula').addEventListener('change', (e) => {
     renderer.setShowNebula(e.target.checked);
 });
 
-
-// ---- UI: visual vs true scale ----
+// visual vs true scale
 let trueScale = false;
 const scaleBtn = document.getElementById('btn-scale');
 const scaleNote = document.getElementById('scale-note');
@@ -373,8 +347,7 @@ function applyScale(v) {
 }
 scaleBtn.addEventListener('click', () => applyScale(!trueScale));
 
-
-// ---- Launch velocity ----
+// launch velocity 
 function launchVelocity(start, current) {
     const dx = (start[0] - current[0]) * launchGain;
     const dy = (start[1] - current[1]) * launchGain;
@@ -382,14 +355,12 @@ function launchVelocity(start, current) {
     const i = (inclination * Math.PI) / 180;
     const c = Math.cos(i);
     const v = [dx * c, dy * c, spd * Math.sin(i)];
-    if (followIdx >= 0 && followIdx < w.n) { // launch velocity is relative to the followed body
+    if (followIdx >= 0 && followIdx < w.n) { 
         v[0] += w.vx[followIdx]; v[1] += w.vy[followIdx]; v[2] += w.vz[followIdx];
     }
     return v;
 }
 
-
-// ---- Picking: nearest body to the click, in screen space ----
 function pickBody(sx, sy) {
     let best = -1, bestScore = Infinity;
     for (let i = 0; i < w.n; i++) {
@@ -404,12 +375,10 @@ function pickBody(sx, sy) {
     return best;
 }
 
-
-// ---- Info panel ----
+// info panel 
 const infoEl = document.getElementById('info');
 const fmt = (x, d = 3) => (x === null || x === undefined ? '—' : Number(x).toFixed(d));
 const row = (k, v) => `<div class="row"><span>${k}</span><span>${v}</span></div>`;
-
 
 function updateInfo() {
     if (selected < 0 || selected >= w.n) {
@@ -447,13 +416,10 @@ function updateInfo() {
     infoEl.innerHTML = html;
 }
 
-
-// ---- Edit panel: change mass and radius of the selected body ----
-// The panel is built ONCE per selected body (not every refresh), otherwise
-// rewriting its HTML would reset the sliders while you drag them.
+// change mass and radius of the selected body 
 const editEl = document.getElementById('edit');
 const AU_KM = 149597870.7;
-let editFor = -1;   // which body the panel is currently built for
+let editFor = -1; 
 
 function fmtRadius(r) {
     const km = r * AU_KM;
@@ -509,7 +475,7 @@ function buildEdit(i) {
         showRad();
     });
 
-    // ---- color ----
+    // color 
     const hexToRgb = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16));
     const rgbToHex = (c) => '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
     if (w.color[i]) colIn.value = rgbToHex(w.color[i]);
@@ -539,8 +505,7 @@ function updateEdit() {
     }
 }
 
-
-// ---- Simulated clock ----
+// simulated clock 
 const clockEl = document.getElementById('clock');
 function updateClock() {
     const t = w.time;
@@ -551,8 +516,7 @@ function updateClock() {
     clockEl.textContent = text + (reversed ? '     ⏪' : '');
 }
 
-
-// ---- Conservation panel ----
+// conservation panel 
 const consEl = document.getElementById('cons');
 const vmag = (v) => Math.hypot(v[0], v[1], v[2]);
 const pct = (x) => {
@@ -589,8 +553,7 @@ function updateConservation() {
     consEl.innerHTML = html;
 }
 
-
-// ---- Deleting a body ----
+// deleting a body 
 function deleteBody(i) {
     const { removed, moved } = removeBody(w, i);
     renderer.removeTrail(removed, moved);
@@ -604,9 +567,6 @@ function deleteBody(i) {
     resetBaseline();
 }
 
-
-// ---- Ghost orbit plane while aiming ----
-// Which body pulls hardest at point p? (largest m / d²)
 function dominantAt(p) {
     let best = -1, bestPull = 0;
     for (let j = 0; j < w.n; j++) {
@@ -617,7 +577,7 @@ function dominantAt(p) {
     return best;
 }
 
-// The orbital plane a body launched from `start` with velocity `vel` would have
+// The orbital plane a body launched from 'start' with velocity 'vel' would have
 function aimPlane(start, vel) {
     const j = dominantAt(start);
     if (j < 0) return null;
@@ -637,17 +597,14 @@ function aimPlane(start, vel) {
     return { center: [w.px[j], w.py[j], w.pz[j]], pHat, qHat, R: rl * 1.3 };
 }
 
-
-// ---- Input ----
+// input 
 let mode = null;
 let lastX = 0, lastY = 0;
 let downX = 0, downY = 0;
 let aim = null;
 const CLICK_THRESHOLD = 5;
 
-
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-
 
 canvas.addEventListener('pointerdown', (e) => {
     lastX = downX = e.clientX;
@@ -673,13 +630,12 @@ canvas.addEventListener('pointerdown', (e) => {
                 canvas.style.cursor = 'grabbing';
             }
         } else {
-            mode = 'pick';   // Select / Delete start by clicking a body
+            mode = 'pick';  
         }
     } else {
         mode = 'rotate';
     }
 });
-
 
 canvas.addEventListener('pointermove', (e) => {
     if (mode === 'rotate') {
@@ -706,7 +662,7 @@ canvas.addEventListener('pointermove', (e) => {
                 const vel = launchVelocity(aim.start, p);
                 aim.path = predictPath(w, aim.start, vel, launchMass, Math.round(previewYears / 0.002), 0.002, followIdx);
                 aim.plane = aimPlane(aim.start, vel);
-                // guess the outcome, judged against the heaviest body
+                
 let s = 0;
 for (let i = 1; i < w.n; i++) if (w.mass[i] > w.mass[s]) s = i;
 const rel = [aim.start[0] - w.px[s], aim.start[1] - w.py[s], aim.start[2] - w.pz[s]];
@@ -726,7 +682,6 @@ aim.power = Math.min(1, speedNow / (1.6 * Math.sqrt(mu / r)));
             }
         }
     } else if (mode === 'move' && moveIdx >= 0 && moveIdx < w.n) {
-        // slide along the horizontal plane at the body's own height
         const p = unproject(cam, e.clientX, e.clientY, W(), H(), w.pz[moveIdx]);
         if (p) {
             w.px[moveIdx] = p[0];
@@ -737,7 +692,6 @@ aim.power = Math.min(1, speedNow / (1.6 * Math.sqrt(mu / r)));
     lastX = e.clientX;
     lastY = e.clientY;
 });
-
 
 canvas.addEventListener('pointerup', (e) => {
     if (mode === 'pick') {
@@ -751,7 +705,7 @@ canvas.addEventListener('pointerup', (e) => {
     if (mode === 'move') {
         moveIdx = -1;
         canvas.style.cursor = 'grab';
-        resetBaseline();   // moving a body changes total energy
+        resetBaseline();  
     }
     if (mode === 'launch' && aim) {
         const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
@@ -774,14 +728,13 @@ canvas.addEventListener('pointerup', (e) => {
     canvas.releasePointerCapture(e.pointerId);
 });
 
-
 canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
     cam.distance *= Math.exp(e.deltaY * 0.001);
     cam.distance = Math.min(200, Math.max(0.004, cam.distance));
 }, { passive: false });
 
-// ---- Share links ----
+// share links
 const shareBtn = document.getElementById('btn-share');
 shareBtn.addEventListener('click', async () => {
     location.hash = encodeScene(w, {
@@ -816,7 +769,7 @@ function loadFromHash() {
 window.addEventListener('hashchange', loadFromHash);
 loadFromHash();
 
-// ---- Save / Load in this browser ----
+// save / load in this browser 
 const saveBtn = document.getElementById('btn-save');
 const loadBtn = document.getElementById('btn-load');
 const SAVE_KEY = 'gravity-sandbox-save';
@@ -852,7 +805,7 @@ loadBtn.addEventListener('click', () => {
     flash(loadBtn, 'Loaded!');
 });
 
-// ---- Screenshot ----
+// Screenshot 
 document.getElementById('btn-shot').addEventListener('click', () => {
     canvas.toBlob((blob) => {
         const link = document.createElement('a');
@@ -863,9 +816,9 @@ document.getElementById('btn-shot').addEventListener('click', () => {
     });
 });
 
-// ---- Touch: pinch to zoom, two-finger drag to rotate ----
-const fingers = new Map();   // fingers currently on the screen
-let gesture = false;         // true once a second finger touches
+// touch: pinch to zoom, two-finger drag to rotate 
+const fingers = new Map();   
+let gesture = false;         
 
 function fingerInfo() {
     const [a, b] = [...fingers.values()];
@@ -874,11 +827,11 @@ function fingerInfo() {
 }
 
 function onTouch(e) {
-    if (e.pointerType !== 'touch') return;   // leave the mouse alone
+    if (e.pointerType !== 'touch') return;   
 
     if (e.type === 'pointerdown') {
         fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (fingers.size >= 2) {             // cancel the one-finger action
+        if (fingers.size >= 2) {             
             gesture = true;
             mode = null;
             aim = null;
@@ -897,11 +850,10 @@ function onTouch(e) {
             cam.pitch = Math.min(Math.PI / 2,
                         Math.max(-Math.PI / 2, cam.pitch + (now.y - before.y) * 0.005));
         }
-    } else {                                 // finger lifted or cancelled
+    } else {                                 
         fingers.delete(e.pointerId);
     }
 
-    // while pinching, stop the normal launch/select code from running
     if (gesture) e.stopImmediatePropagation();
     if (fingers.size === 0) gesture = false;
 }
@@ -910,14 +862,14 @@ for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'])
     canvas.addEventListener(type, onTouch, { capture: true });
 }
 
-// ---- Phone menu button ----
+// phone menu button
 const toolbar = document.getElementById('toolbar');
 document.getElementById('btn-menu').addEventListener('click', () => {
     toolbar.classList.toggle('closed');
 });
 if (window.innerWidth <= 700) toolbar.classList.add('closed');
 
-// ---- Tooltips ----
+// tooltips 
 const TIPS = {
     speed: 'How many simulated years pass each real second',
     method: 'How motion is calculated. Verlet keeps energy steady; Euler drifts',
@@ -939,21 +891,21 @@ for (const [id, tip] of Object.entries(TIPS)) {
     if (el) (el.closest('label') || el).title = tip;
 }
 
-// ---- Relativity toggle ----
+// relativity toggle 
 document.getElementById('relativity').addEventListener('change', (e) => {
     w.gr = e.target.checked ? 100000 : 0;
     computeAccelerations(w);
     resetBaseline();
 });
 
-// ---- Preview length ----
+// preview length 
 var previewYears = 0.8;
 document.getElementById('preview').addEventListener('input', (e) => {
     previewYears = Number(e.target.value);
     document.getElementById('preview-val').textContent = previewYears;
 });
 
-// ---- Flatten: rotate the system so an orbit lies on the grid ----
+// flatten: rotate the system so an orbit lies on the grid 
 document.getElementById('btn-flatten').addEventListener('click', () => {
     let total = 0, c = [0, 0, 0], cv = [0, 0, 0];
     for (let i = 0; i < w.n; i++) {
@@ -965,8 +917,6 @@ document.getElementById('btn-flatten').addEventListener('click', () => {
     if (!total) return;
     c = c.map((x) => x / total);
     cv = cv.map((x) => x / total);
-
-    // Which spin should point "up"? The selected orbit, or the whole system
     const parent = selected >= 0 && selected < w.n ? findDominant(w, selected) : -1;
     let hx = 0, hy = 0, hz = 0;
     for (let i = 0; i < w.n; i++) {
@@ -984,7 +934,7 @@ document.getElementById('btn-flatten').addEventListener('click', () => {
 
     const cos = hz / len;
     const sin = Math.hypot(hx, hy) / len;
-    const kx = sin > 1e-12 ? hy / len / sin : 1;   // axis to turn around
+    const kx = sin > 1e-12 ? hy / len / sin : 1;   
     const ky = sin > 1e-12 ? -hx / len / sin : 0;
 
     function turn(x, y, z) {
@@ -1004,10 +954,9 @@ document.getElementById('btn-flatten').addEventListener('click', () => {
     resetBaseline();
 });
 
-// ---- Settings menu with fold-out categories ----
+// settings menu with fold-out categories
 const $ = (id) => document.getElementById(id);
 const field = (id) => $(id).closest('label');
-
 function buttonRow(...ids) {
     const row = document.createElement('div');
     row.className = 'btn-row';
@@ -1065,14 +1014,12 @@ gearBtn.addEventListener('click', () => {
 advanced.addEventListener('toggle', showReadouts);
 showReadouts();
 
-// ---- Bottom hotbar ----
+// bottom hotbar
 document.body.append(document.getElementById('tools'));
-
 setInterval(() => { if (!paused) checkOrbits(w, orbitalElements); }, 500);
-
 setInterval(() => { if (!paused) checkSlingshot(w); }, 100);
 
-// ---- Title screen ----
+// title screen 
 const title = document.createElement('div');
 title.id = 'title';
 title.innerHTML = `
@@ -1088,7 +1035,6 @@ title.innerHTML = `
   </blockquote>
 </div>`;
 document.body.append(title);
-
 document.getElementById('t-play').addEventListener('click', () => {
     const preset = document.getElementById('preset');
     preset.value = 'empty';
@@ -1123,12 +1069,11 @@ help.innerHTML = `
     <button id="help-close">Got it!</button>
   </div>`;
 document.body.append(help);
-
 document.getElementById('t-help').addEventListener('click', () => { help.hidden = false; });
 document.getElementById('help-close').addEventListener('click', () => { help.hidden = true; });
 if (location.hash) title.remove();   // share links open straight into the scene
 
-// ---- Keep the Sun fixed in the centre ----
+// keep the sun fixed in the centre 
 function pinSun() {
     let sun = -1, stars = 0;
     for (let i = 0; i < w.n; i++) {
@@ -1139,31 +1084,30 @@ function pinSun() {
     w.vx[sun] = w.vy[sun] = w.vz[sun] = 0;
 }
 
-// ---- Settings lives in the bottom-right corner ----
+// settings in the bottom-right corner 
 document.body.append(gearBtn, drawer);
 
-// ---- Icon buttons in the top-right corner ----
+// icon buttons in the top-right corner 
 const corner = document.createElement('div');
 corner.id = 'corner';
 const icons = ['btn-shot', 'btn-share', 'btn-save', 'btn-load']
     .map((id) => document.getElementById(id));
 const oldSection = icons[0].closest('details');
 corner.append(...icons);
-oldSection.remove();                 // no more "Save & Share" category
+oldSection.remove();                
 document.body.append(corner);
 
 for (const btn of icons) {
     const name = btn.textContent;
     btn.dataset.tip = name;
     btn.setAttribute('aria-label', name);
-    // show messages like "Saved!" or "Copied!" next to the icon
     new MutationObserver(() => {
         btn.dataset.tip = btn.textContent;
         btn.classList.toggle('show', btn.textContent !== name);
     }).observe(btn, { childList: true });
 }
 
-// ---- Home button ----
+// home button
 const homeBtn = document.createElement('button');
 homeBtn.id = 'btn-home';
 homeBtn.dataset.tip = 'Home';
@@ -1177,8 +1121,7 @@ homeBtn.addEventListener('click', () => {
     document.body.append(title);                         // show the title screen
 });
 
-
-// ---- Pause and restart as icons under the clock ----
+// pause and restart as icons under the clock 
 const controls = document.createElement('div');
 controls.id = 'controls';
 const restartBtn = document.getElementById('btn-restart');
@@ -1186,7 +1129,7 @@ controls.append(playBtn, restartBtn);
 document.body.append(controls);
 
 function showPlayState() {
-    const label = playBtn.textContent;            // "Play" or "Pause"
+    const label = playBtn.textContent;            
     playBtn.classList.toggle('is-play', label === 'Play');
     playBtn.title = label;
     playBtn.setAttribute('aria-label', label);
@@ -1196,26 +1139,19 @@ showPlayState();
 restartBtn.title = 'Restart';
 restartBtn.setAttribute('aria-label', 'Restart');
 
-// ---- Heading for the left panel ----
 const panelTitle = document.createElement('h2');
 panelTitle.id = 'panel-title';
 panelTitle.textContent = 'Control Panel';
 document.getElementById('toolbar').prepend(panelTitle);
-
-// ---- Launch and View move into the Control Panel ----
 const launchBox = document.getElementById('height').closest('details');
 const viewBox = document.getElementById('btn-top').closest('details');
 launchBox.querySelector('summary').textContent = 'Launch conditions';
 viewBox.querySelector('summary').textContent = 'Adjust view';
-launchBox.name = viewBox.name = 'panel';     // one open at a time
+launchBox.name = viewBox.name = 'panel';     
 document.getElementById('toolbar').append(launchBox, viewBox);
-
-// ---- Display moves in above Launch settings ----
 const displayBox = document.getElementById('trail').closest('details');
-displayBox.name = 'panel';                       // one open at a time
+displayBox.name = 'panel';                       
 document.getElementById('toolbar').insertBefore(displayBox, launchBox);
-
-// ---- Advanced moves to the Control Panel; Settings holds preferences ----
 advanced.name = 'panel';
 document.getElementById('toolbar').append(advanced);
 drawer.replaceChildren();
@@ -1231,7 +1167,7 @@ for (const [kind, text] of [['sfx', 'Sound effects'], ['music', 'Music']]) {
     drawer.append(label);
 }
 
-// ---- Preferences ----
+// preferences
 function addToggle(text, key, flag, onWhenChecked) {
     const label = document.createElement('label');
     label.className = 'check';
@@ -1261,14 +1197,12 @@ addButton('Reset Star Log', () => {
     if (confirm('Erase all your discoveries?')) resetLog();
 });
 
-// ---- Home button moves to the top left ----
 homeBtn.textContent = 'Return to Home';
 document.body.append(homeBtn);
 
-// ---- Display options aren't needed by players ----
 displayBox.hidden = true;
 
-// ---- Detailed help and credits ----
+// help and credits 
 function fillPopup(box, heading, parts, onClose) {
     box.innerHTML = `<h2>${heading}</h2>` +
         parts.map(([name, text]) => `<h3>${name}</h3><p>${text}</p>`).join('') +
@@ -1307,16 +1241,18 @@ document.body.append(credits);
 
 fillPopup(credits.firstElementChild, 'CREDITS', [
     ['Made by', 'Ananya Makkar'],
-    ['Icons', 'Pixelarticons'],
-    ['Fonts', 'Press Start 2P and VT323, from Google Fonts'],
-    ['Music', 'ADD YOUR MUSIC CREDIT HERE'],
     ['Built with', 'HTML, CSS, JavaScript'],
+    ['Graphics', 'Raka’s character sprites: Spaceyyy (itch) <br>' +
+        ' Home screen background: SirAndriy (itch)<br>' +
+        'Planet Sprites: 冬角 / Tokaku (itch), PixelartIcons'],
+    ['Music', 'Tutorial and home screen: Punch Stone by CloudSystem (pixabay)<br>' +
+        'Game screen: Empty Dream by 9JackJack8 (pixabay)'],
 ], () => { credits.hidden = true; });
 
 addButton('Help', () => { help.hidden = false; });
 addButton('Credits', () => { credits.hidden = false; });
 
-// ---- "Click to start" screen (also lets the title music play) ----
+// "click to start" screen
 if (!location.hash) {
     const splash = document.createElement('div');
     splash.id = 'splash';
@@ -1327,25 +1263,23 @@ if (!location.hash) {
         setTimeout(() => splash.remove(), 800);
     });
 }
-
-// ---- Short tutorial ----
-// [what to say, which buttons to show, which control to outline]
+// tutorial
 const STEPS = [
-    ['Welcome! This is your Sun. Everything you launch will feel its gravity.'],
-    ['This is the Control Panel. Let’s look around it.', '#toolbar'],
+    ['This is your Sun. Everything you launch will feel its gravity.'],
+    ['This is the Control Panel. Let me show you around it.', '#toolbar'],
     ['Pick what to launch here: planets, moons, comets, even stars.', '#toolbar', '#body-type'],
-    ['Make your body heavier or lighter with Mass.', '#toolbar', '#mass'],
+    ['Control the mass of your body here.', '#toolbar', '#mass'],
     ['Inclination tilts the launch, for orbits that rise above and below the grid.', '#toolbar', '#incl'],
-    ['Speed controls how fast time passes.', '#toolbar', '#speed'],
-    ['Want something special? Figure-eights, twin suns and more are waiting in here.', '#toolbar', '#btn-sim'],
-    ['Now try it! Press on empty space, drag and let go. Aim for ORBIT.', ''],
+    ['Speed controls how fast time passes, obviously.', '#toolbar', '#speed'],
+    ['If you want something special, figure-eights, twin suns and more advanced scenariosare waiting in here.', '#toolbar', '#btn-sim'],
+    ['Now try it. Press on empty space, drag and let go. Aim for ORBIT. Yeah, just like that.', ''],
     ['Use these to launch, select, move or delete bodies.', '#tools', '#tools'],
     ['Pause or restart here.', '#controls', '#controls'],
-    ['Take a screenshot, share a link, save or load.', '#corner', '#corner'],
+    ['Take a screenshot, share a link, or save a universe here.', '#corner', '#corner'],
     ['The Star Log holds your discoveries and an encyclopaedia.', '#btn-log', '#btn-log'],
-    ['Settings has sound, help and a tutorial replay.', '#btn-gear', '#btn-gear'],
+    ['Settings has sound and zoom controls, instructions and a tutorial replay.', '#btn-gear', '#btn-gear'],
     ['Home takes you back to the title screen.', '#btn-home', '#btn-home'],
-    ['Have fun exploring and learning!'],
+    ['Good luck discovering and learning about the cosmos.'],
 ];
 const tutorial = document.createElement('div');
 tutorial.id = 'tutorial';
@@ -1353,7 +1287,6 @@ tutorial.id = 'tutorial';
 function clearMarks() {
     document.querySelectorAll('.spot, .focus').forEach((el) => el.classList.remove('spot', 'focus'));
 }
-
 function showStep(i) {
     const [text, spot, focus] = STEPS[i];
     const last = i === STEPS.length - 1;
@@ -1383,7 +1316,7 @@ new MutationObserver(() => {
     }
 }).observe(document.body, { childList: true });
 
-// ---- Fade from the title into the game ----
+// fade from the title into the game 
 const fade = document.createElement('div');
 fade.id = 'fade';
 document.body.append(fade);
@@ -1392,11 +1325,11 @@ let fading = false;
 title.addEventListener('click', (e) => {
     const play = e.target.closest('#t-play');
     if (!play || fading) return;
-    e.stopPropagation();                 // wait until the screen is dark
+    e.stopPropagation();                 
     fading = true;
     fade.classList.add('dark');
     setTimeout(() => {
-        play.click();                    // now actually start the game
+        play.click();                    
         fading = false;
         fade.classList.remove('dark');
         let seen = false;
@@ -1411,7 +1344,7 @@ title.addEventListener('click', (e) => {
 homeBtn.addEventListener('click', () => tutorial.remove());
 addButton('Replay tutorial', () => showStep(0));
 
-// ---- Hide the buttons after 5 quiet seconds ----
+// hide the buttons after 5 quiet seconds
 let idleTimer;
 function wake() {
     document.body.classList.remove('idle');
@@ -1427,7 +1360,7 @@ for (const type of ['pointerdown', 'pointerup', 'keydown', 'wheel', 'input']) {
 }
 wake();
 
-// ---- Advanced becomes a popup ----
+// advanced becomes a popup 
 const sim = document.createElement('div');
 sim.id = 'sim';
 sim.hidden = true;
@@ -1437,7 +1370,7 @@ const simBox = sim.firstElementChild;
 
 // move everything except the old dropdown heading into the popup
 simBox.append(...[...advanced.children].filter((el) => el.tagName !== 'SUMMARY'));
-advanced.open = true;                      // keeps the readouts switched on
+advanced.open = true;       
 simBox.append(document.getElementById('cons'));
 document.getElementById('cons').hidden = false;
 advanced.remove();
@@ -1456,7 +1389,7 @@ document.getElementById('toolbar').append(simBtn);
 // picking a scenario closes the popup so you can watch it
 document.getElementById('preset').addEventListener('change', () => { sim.hidden = true; });
 
-// ---- Explain each body the first time it's launched ----
+// explain each body the first time it's launched 
 function explainBody(type) {
     const key = 'tenebris-seen-' + type;
     if (window.noPopups || !BODIES[type]) return;
@@ -1473,7 +1406,7 @@ function explainBody(type) {
     caption.addEventListener('animationend', () => caption.remove());
 }
 
-// ---- Extra discoveries ----
+// extra discoveries 
 function countLaunch(type) {
     discover('t_' + type);
     let n = 1;
@@ -1557,7 +1490,7 @@ setInterval(() => {
     }
 }, 500);
 
-// ---- Zoom slider in Settings ----
+// zoom slider in settings 
 const zoomLabel = document.createElement('label');
 const zoom = document.createElement('input');
 Object.assign(zoom, { type: 'range', min: -1.8, max: 1, step: 0.02 });
@@ -1576,43 +1509,65 @@ gearBtn.addEventListener('click', syncZoom);
 window.addEventListener('wheel', () => setTimeout(syncZoom), { passive: true });
 syncZoom();
 
-
-// ---- Raka, the space guide ----
-STEPS.unshift(['I’m Raka. I’ll show you around. Something tells me you’ll manage.']);
+// raka, the space guide
+STEPS.unshift(['I’m Raka. I’ve been expecting you. Come, I’ll show you a universe that’s still intact.']);
 
 const raka = document.createElement('img');
 raka.id = 'raka';
 raka.src = 'sprites/raka_neutral.png';
 raka.alt = 'Raka';
-raka.onerror = () => { raka.style.display = 'none'; };   // hide until the file exists
+raka.onerror = () => { raka.style.display = 'none'; };   
 
 // the box is redrawn at each step, so put Raka back each time
 new MutationObserver(() => {
     if (!tutorial.contains(raka)) tutorial.prepend(raka);
 }).observe(tutorial, { childList: true });
 
-// ---- Raka reacts to first-time moments ----
+// raka reacts to first-time moments
 const LINES = {
-    discovery: ['happy', 'Your first discovery. Right on schedule.'],
-    delete: ['neutral', 'Ah. You chose that one.'],
-    restart: ['neutral', 'A new universe. Let’s see if this one goes differently.'],
-    save: ['happy', 'Keep that one. Some universes don’t come twice.'],
-    load: ['neutral', 'Back again. I thought you might be.'],
-    wipe: ['neutral', 'Erasing the Log. That’s all right. I remember it.'],
+    discovery: ['happy', ['Your first discovery. Right on schedule.',
+        'There it is. I was wondering when you’d notice.']],
+    delete: ['neutral', ['Ah. You chose that one.',
+        'Gone, just like that. You’d do well in management.',
+        'No speech for it? Very efficient.',
+        'I had grown used to that one. No matter.']],
+    restart: ['neutral', ['A new universe. Let’s see if this one goes differently.',
+        'Again? Good. I’ve seen how the last one ends.',
+        'Clean slate. You remember, though. So do I.']],
+    save: ['happy', ['Keep that one. Some universes don’t come twice.',
+        'Preserved. Guard it better than most people guard things.',
+        'So this is the one worth keeping. I see.']],
+    load: ['neutral', ['Back again. I thought you might be.',
+        'Just as you left it. I kept watch.',
+        'An old world. Step softly.']],
+    wipe: ['neutral', ['Erasing the Log. That’s all right. I remember it.',
+        'Forgetting on purpose. I never quite managed that.']],
 };
 let rakaTimer;
+
+const REPEATS = ['delete', 'restart', 'save', 'load', 'sun', 'escape', 'collision', 'torn', 'idle', 'crashes'];
+const lastLine = {};
+let lastSpoke = 0;
 
 function rakaSay(key) {
     const seenKey = 'tenebris-raka-' + key;
     if (window.noPopups || tutorial.isConnected) return;
+    let seen = false;
     try {
-        if (localStorage.getItem(seenKey)) return;
+        seen = !!localStorage.getItem(seenKey);
         localStorage.setItem(seenKey, '1');
     } catch { /* say it anyway */ }
+    // first time always speaks; repeats only for some moments, at most once a minute
+    if (seen && (!REPEATS.includes(key) || Date.now() - lastSpoke < 60000)) return;
+    lastSpoke = Date.now();
 
     document.getElementById('raka-says')?.remove();
     clearTimeout(rakaTimer);
-    const [face, line] = LINES[key];
+    const [face, lines] = LINES[key];
+    let pool = lines.filter((l) => l !== lastLine[key]);
+    if (!pool.length) pool = lines;
+    const line = seen ? pool[Math.floor(Math.random() * pool.length)] : lines[0];
+    lastLine[key] = line;
     const box = document.createElement('div');
     box.id = 'raka-says';
     box.innerHTML = `<img src="sprites/raka_${face}.png" alt="Raka"><p>${line}</p>`;
@@ -1630,17 +1585,29 @@ document.addEventListener('click', (e) => {
     if (e.target.textContent === 'Reset Star Log') rakaSay('wipe');
 });
 
-// ---- More Raka moments ----
+// more Raka moments 
 Object.assign(LINES, {
-    sun: ['surprised', 'The Sun. Bold. Even I didn’t expect that so soon.'],
-    escape: ['neutral', 'It won’t be back. Most things that leave don’t.'],
-    collision: ['neutral', 'Right on time.'],
-    torn: ['sad', 'Too close. Closeness does that sometimes.'],
-    idle: ['neutral', 'Take your time. Or drag sideways to the Sun.'],
-    crashes: ['neutral', 'A consistent method. Try farther out, and sideways.'],
-    ten: ['happy', 'Ten discoveries. You’re following the plan nicely.'],
-    quarter: ['happy', 'Twenty-five. Halfway. I almost told you sooner.'],
-    fifty: ['happy', 'All fifty. Now you know what I know. Almost.'],
+    sun: ['surprised', ['The Sun. Bold. Even I didn’t expect that so soon.',
+        'You removed the Sun. I’ll admit, that wasn’t in my plan.',
+        'Lights out. Everyone out there is about to be very confused.']],
+    escape: ['neutral', ['It won’t be back. Most things that leave don’t.',
+        'Off it goes. Wave, if you like.',
+        'Too fast to hold. Some are like that.']],
+    collision: ['neutral', ['Right on time.',
+        'I saw that coming three orbits ago.',
+        'Two paths, one point. It was never going to be gentle.']],
+    torn: ['sad', ['Too close. Closeness does that sometimes.',
+        'Pulled apart. This is why I keep my distance.',
+        'It wanted to be near. That was the mistake.']],
+    idle: ['neutral', ['Take your time. Or drag sideways to the Sun.',
+        'Thinking? Or waiting for me to do it for you?',
+        'Quiet. I don’t mind it. I’ve had a lot of practice.']],
+    crashes: ['neutral', ['A consistent method. Try farther out, and sideways.',
+        'Marvellous carnage. Now give them some room, and a sideways push.',
+        'At this rate I’ll need a bigger ledger. Aim wider.']],
+    ten: ['happy', ['Ten discoveries. You’re following the plan nicely.']],
+    quarter: ['happy', ['Twenty-five. Halfway. I almost told you sooner.']],
+    fifty: ['happy', ['All fifty. Now you know what I know. Almost.']],
 });
 
 let crashTimes = [];
@@ -1648,7 +1615,7 @@ let lastLaunch = Date.now();
 
 document.addEventListener('moment', (e) => {
     const id = e.detail;
-    if (id.startsWith('t_')) lastLaunch = Date.now();          // a body was launched
+    if (id.startsWith('t_')) lastLaunch = Date.now();         
     if (id === 'escape' || id === 'torn') rakaSay(id);
     if (id === 'collision') {
         const now = Date.now();
@@ -1666,7 +1633,7 @@ document.addEventListener('discovery', () => setTimeout(() => {
 }, 6500));
 
 setInterval(() => {
-    if (title.isConnected || paused) lastLaunch = Date.now();  // only count game time
+    if (title.isConnected || paused) lastLaunch = Date.now();  
     else if (Date.now() - lastLaunch > 30000) rakaSay('idle');
 }, 1000);
 
@@ -1684,7 +1651,11 @@ const GREETINGS = [
     'The universe missed you. I merely noticed.',
     'Your Star Log still has secrets. So do I.',
     'Do be gentle with the Sun. Or don’t. I have a plan either way.',
-];
+    'Ah, my favourite variable.',
+    'In another universe you didn’t come back. I prefer this one.',
+    'Sit. The chair is imaginary, but the offer is sincere.',
+    'I kept the stars running. You’re welcome.',
+]; 
 const wave = document.createElement('div');
 wave.id = 'raka-wave';
 const bubble = document.createElement('p');
@@ -1698,14 +1669,14 @@ function greet() {
     if (!titleShowing) return;
     let played = false;
     try { played = localStorage.getItem('tenebris-tutorial') === '1'; } catch { /* treat as new */ }
-    wave.hidden = !played;                      // not on the very first visit
+    wave.hidden = !played;                     
     bubble.textContent = GREETINGS[Math.floor(Math.random() * GREETINGS.length)];
 }
 new MutationObserver(greet).observe(document.body, { childList: true });
 greet();
 
 
-// ---- My Universes: several named saves ----
+// My Universes
 const UNI_KEY = 'tenebris-universes';
 
 function readUniverses() {
@@ -1798,13 +1769,12 @@ corner.append(uniBtn);
 document.getElementById('btn-save').hidden = true;
 document.getElementById('btn-load').hidden = true;
 
-// ---- Main loop ----
+// Main loop
 let last = performance.now();
 let acc = 0;
 let lastInfo = 0;
 const flashes = []; // visual events from merges, consumed by the renderer
 const COLLISION_SCALE = 30; // physical radii are tiny; this makes merges happen at visible distances
-
 
 // A merge renumbers bodies: j is removed, and the last body moves into slot j.
 // Keep any stored index (selection, follow target) pointing at the right body.
@@ -1813,7 +1783,6 @@ function remapIndex(idx, ev) {
     if (idx === ev.moved) return ev.removed;
     return idx;
 }
-
 
 function runCollisions() {
         if (document.getElementById('roche').checked) {
@@ -1850,7 +1819,6 @@ function runCollisions() {
     }
 }
 
-
 function frame(now) {
     pinSun();
     const real = Math.min((now - last) / 1000, 0.1);
@@ -1858,11 +1826,9 @@ function frame(now) {
     // the simulation holds still while a body is being dragged with the Move tool
     if (!paused && mode !== 'move') acc += real * speed;
 
-
     const dir = reversed ? -1 : 1;
     const stepDt = () => (adaptive ? Math.min(DT, adaptiveDt(w)) : DT);
     let substeps = 0;
-
 
     if (stepOnce && mode !== 'move') {
         step(w, dir * stepDt(), method);
@@ -1871,7 +1837,6 @@ function frame(now) {
         if (!reversed) runCollisions();
         stepOnce = false;
     }
-
 
     while (substeps < MAX_SUBSTEPS) {
         const dt = stepDt();
@@ -1885,22 +1850,18 @@ function frame(now) {
     }
     if (substeps === MAX_SUBSTEPS) acc = 0;
 
-
     // drift the camera around, but never fight the user while they are dragging
     if (autoRotate && mode === null) cam.yaw += real * AUTO_ROTATE_SPEED;
 
     const orbit = (selected >= 0 && selected < w.n) ? sampleOrbit(w, selected) : null;
-
 
     if (followIdx >= 0) {
         if (followIdx < w.n) cam.target = [w.px[followIdx], w.py[followIdx], w.pz[followIdx]];
         else setFollow(-1);
     }
 
-
     renderer.render(cam, w, aim, selected, orbit, flashes, followIdx);
     flashes.length = 0;
-
 
     if (now - lastInfo > 100) {
         updateInfo();
@@ -1912,7 +1873,8 @@ function frame(now) {
     requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-// ---- Settings on the title screen ----
+
+// settings on the title screen 
 const titleGear = document.createElement('button');
 titleGear.id = 't-gear';
 titleGear.setAttribute('aria-label', 'Settings');
@@ -1933,7 +1895,6 @@ const titleSliders = titleSettings.querySelectorAll('input[type="range"]');
 for (const slider of titleSliders) {
     slider.addEventListener('input', () => setVolume(slider.dataset.kind, Number(slider.value)));
 }
-
 // keep both sets of controls showing the same values
 titleGear.addEventListener('click', () => {
     for (const slider of titleSliders) slider.value = getVolume(slider.dataset.kind);
@@ -1947,7 +1908,7 @@ titleSettings.querySelector('button').addEventListener('click', () => {
     }
 });
 
-// ---- My Universes on the title screen ----
+// My Universes on the title screen 
 const titleUni = document.createElement('button');
 titleUni.id = 't-uni';
 titleUni.title = 'My Universes';
@@ -1957,7 +1918,7 @@ title.append(titleUni);
 const saveRow = uni.querySelector('.uni-new');
 titleUni.addEventListener('click', () => {
     showUniverses();
-    saveRow.hidden = true;      // nothing to save from the title screen
+    saveRow.hidden = true;      
     uni.hidden = false;
 });
 uniBtn.addEventListener('click', () => { saveRow.hidden = false; });
@@ -1967,7 +1928,7 @@ uni.addEventListener('click', (e) => {
     if (uni.hidden && e.target.id !== 'uni-close') title.remove();
 });
 
-// ---- Full screen icons, under My Universes ----
+// Full screen icons, under My Universes
 const fullBtns = [['btn-full', corner], ['t-full', title]].map(([id, parent]) => {
     const button = document.createElement('button');
     button.id = id;

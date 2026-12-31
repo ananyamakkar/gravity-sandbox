@@ -214,7 +214,7 @@ canvas {
 }
 #edit button:hover { background: rgba(60, 80, 150, 0.9); }
 
-/* ---- Phone layout ---- */
+/* phone layout */
 #btn-menu { display: none; }
 
 @media (max-width: 700px) {
@@ -246,7 +246,7 @@ canvas {
   #edit { bottom: calc(35vh + 16px); }
 }
 
-/* ---- Pixel fonts ---- */
+/* pixel fonts */
 body, button, select, input, label {
   font-family: 'VT323', monospace !important;
   font-size: 18px;
@@ -259,7 +259,7 @@ h1, h2, h3, button {
 h1, h2, h3 { font-size: 12px; }
 button { font-size: 9px; line-height: 1.6; }
 
-/* ---- Space RPG panels and buttons ---- */
+/* space RPG panels and buttons */
 #toolbar, #info, #cons, #edit, #clock {
   background: #141b3c;
   border: 4px solid #f4e9c8;
@@ -312,7 +312,7 @@ input { accent-color: #ff9f43; }
   padding: 6px 0;
 }
 
-/* ---- Pixel icons (Pixelarticons) ---- */
+/* Pixelarticons) */
 #btn-shot::before, #btn-share::before, #btn-save::before,
 #btn-load::before, #btn-gear::before {
   content: '';
@@ -404,7 +404,7 @@ input { accent-color: #ff9f43; }
 #title button:active { transform: translate(4px, 4px); box-shadow: none; }
 #title p { max-width: 420px; }
 
-/* ---- Space painting colours ---- */
+/* Space colours */
 html, body { background: #08070b; }
 
 #toolbar, #info, #cons, #edit, #clock, #tools, .card, #starlog {
@@ -434,7 +434,6 @@ html, body { background: #08070b; }
 .card.locked h3 { color: #8d8595; }
 input { accent-color: #d98a2b; }
 
-/* ---- Painting accents on buttons ---- */
 #tools button[data-tool="launch"] { border-color: #d98a2b; color: #f0b253; }
 #tools button[data-tool="select"] { border-color: #5a8db0; color: #9cc4dc; }
 #tools button[data-tool="move"]   { border-color: #c8b98f; color: #e3d9bd; }
@@ -560,7 +559,7 @@ input { accent-color: #d98a2b; }
   #clock { left: 50%; transform: translateX(-50%); }
 }
 
-/* ---- Tidy the Control Panel spacing ---- */
+/* tidy the Control Panel spacing */
 #toolbar > :empty, #toolbar .btn-row:empty { display: none; }
 #toolbar > details { margin-top: -7px; }
 #toolbar > label:has(#incl) { margin-bottom: -9px; }
@@ -612,7 +611,7 @@ body.tutoring :is(#toolbar, #tools, #corner, #controls, #btn-home,
 #sim #cons { position: static; width: auto; box-shadow: none; }
 #btn-sim { border-color: #e0962f !important; }
 
-/* ---- Even grid for the scenario buttons ---- */
+/* even grid for the scenario buttons */
 #sim .btn-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
   width: 100%; max-width: none; }
 #sim .btn-row button { width: 100%; margin: 0; min-height: 48px; padding: 6px 4px; font-size: 8px; }
@@ -656,11 +655,11 @@ body.tutoring #caption { bottom: 320px; }
 #raka-wave-img { width: 140px; image-rendering: pixelated }
 #raka-help { display: block; width: 90px; margin: 0 auto 8px; image-rendering: pixelated; }
 @media (max-width: 700px) { #raka-wave { display: none; } }
-/* ---- Title screen readability ---- */
+/* Title screen readability */
 #title button { font-size: 16px; }
 #t-sub { color: #e3d9bd; }
 #t-quote { color: #e3d9bd; font-style: italic; font-size: 18px; line-height: 1.3; }
-/* ---- Title screen settings ---- */
+/* Title screen settings */
 #title #t-gear { position: fixed; top: 12px; right: 12px; width: 48px; height: 48px; padding: 0;
   display: flex; align-items: center; justify-content: center; border-width: 3px; }
 #t-gear::before { content: ''; width: 24px; height: 24px; background: currentColor;
@@ -716,3 +715,7 @@ body.tutoring #caption { bottom: 320px; }
   mask: var(--icon) center / contain no-repeat; }
 #title #t-full { position: fixed; top: 130px; right: 12px; width: 48px; height: 48px; padding: 0;
   display: flex; align-items: center; justify-content: center; border-width: 3px; }
+
+/* full screen arrows */
+#btn-full:not(.on), #t-full:not(.on) { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9V3h6M3 3l6 6M15 3h6v6M21 3l-6 6M3 15v6h6M3 21l6-6M21 15v6h-6M21 21l-6-6'/%3E%3C/svg%3E"); }
+#btn-full.on, #t-full.on { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 3v6H3M9 9L3 3M15 3v6h6M15 9l6-6M3 15h6v6M9 15l-6 6M21 15h-6v6M15 15l6 6'/%3E%3C/svg%3E"); }

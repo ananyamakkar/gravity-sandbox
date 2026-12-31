@@ -1,4 +1,3 @@
-// Every Star Log discovery: the locked hint, the fact and the longer description
 export const DISCOVERIES = {
     orbit: { title: "First orbit", hint: "Go sideways, not straight.",
         fact: "The space station circles Earth about 16 times a day.",

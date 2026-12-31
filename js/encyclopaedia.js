@@ -1,4 +1,3 @@
-// Encyclopaedia text. Body entries add to the short captions in BODIES (discover.js).
 export const BODY_MORE = {
     star: 'Its gravity holds its planets in orbit. The Sun has about 333,000 times the mass of Earth.',
     reddwarf: 'Red dwarfs are the most common stars in our galaxy. They burn fuel so slowly that they can last far longer than the Sun.',
@@ -43,7 +42,6 @@ export const PHENOMENA = [
     ['Precession', 'The slow turning of an orbit. Other bodies cause it, and so do the effects of general relativity.'],
 ];
 
-// Discovery id -> name of the related entry in PHENOMENA
 export const RELATED = {
     orbit: 'Orbit', oval: 'Eccentricity', escape: 'Escape velocity', collision: 'Collisions',
     bounce: 'Collisions', torn: 'Roche limit', backwards: 'Inclination', polar: 'Inclination',

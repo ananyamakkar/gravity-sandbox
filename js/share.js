@@ -1,6 +1,6 @@
 import { addBody, computeAccelerations } from './physics.js';
 
-// Turns the world (plus a few settings) into URL-safe text
+// Turns the world into URL suitable text
 export function encodeScene(w, settings) {
     const bodies = [];
     for (let i = 0; i < w.n; i++) {

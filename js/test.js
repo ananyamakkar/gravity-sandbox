@@ -5,7 +5,7 @@ import { orbitalElements, findDominant } from './orbits.js';
 
 const DT = 0.0005;
 
-// ---- helpers ----
+// helpers
 const dist3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const rel = (w, i, j) => [w.px[i] - w.px[j], w.py[i] - w.py[j], w.pz[i] - w.pz[j]];
 const fmt = (x) => Number(x).toExponential(2);
@@ -24,7 +24,7 @@ function body(w, mass, pos, vel, radius = radiusFromMass(mass)) {
     return addBody(w, { pos, vel, mass, radius });
 }
 
-// ---- tests: each returns { pass, detail } ----
+// tests
 const tests = [
     {
         name: 'Earth returns to its starting point after 1 year',
@@ -152,7 +152,7 @@ const tests = [
     },
 ];
 
-// ---- run and show ----
+// run and show 
 function runAll() {
     const table = document.getElementById('results');
     table.innerHTML = '<tr><th>Test</th><th>Result</th><th>Details</th></tr>';

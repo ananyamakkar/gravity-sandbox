@@ -4,7 +4,7 @@ import { findDominant } from './orbits.js';
 
 const clock = () => (window.calm ? 0 : performance.now());   // frozen when "Reduce motion" is on
 
-// ---- Sprites: several looks per body type ----
+// Sprites: several looks per body type
 const LOOKS = {
     rocky: ['rocky', 'rocky2', 'rocky3'],
     giant: ['giant', 'giant2', 'giant3'],
@@ -64,7 +64,7 @@ export function createRenderer(canvas) {
     return Math.min(1, Math.max(0.3, f));
   }
 
-  // ---- Starfield: fixed directions on a distant sphere ----
+  // Starfield: fixed directions on a distant sphere 
   const STAR_COUNT = 2500;
   const bgStars = [];
   (function makeStarfield() {
@@ -84,7 +84,7 @@ export function createRenderer(canvas) {
     }
   })();
 
-// ---- Nebula: soft colored clouds at fixed directions, packed along a band ----
+// Nebula: soft colored clouds at fixed directions, packed along a band 
 let showNebula = true;
 function setShowNebula(v) { showNebula = v; }
 
@@ -178,7 +178,7 @@ function drawNebula(cam) {
     ctx.restore();
   }
 
-  // ---- Adaptive grid: ring spacing follows the zoom ----
+  // Adaptive grid: ring spacing follows the zoom 
   // Rounds up to the next "nice" number: 1, 2, 5, 10 (times a power of ten)
   function niceStep(x) {
     const p = Math.pow(10, Math.floor(Math.log10(x)));
@@ -192,7 +192,7 @@ function drawNebula(cam) {
     return v.toExponential(0);
   }
 
-  // ---- Nebula swirls on the orbit plane ----
+  // Nebula swirls on the orbit plane 
   function makePuff(rgb) {
     const c = document.createElement('canvas');
     c.width = c.height = 128;
@@ -227,7 +227,7 @@ function drawNebula(cam) {
     ctx.restore();
   }
 
-  // ---- Old-style grid, drawn over the swirls ----
+  // Old-style grid, drawn over the swirls
   function drawLines(cam) {
     const extent = Math.hypot(cam.target[0], cam.target[1]) + cam.distance;
     const step = niceStep(extent / 8);
@@ -272,7 +272,7 @@ function drawNebula(cam) {
     }
   }
 
-  // ---- Stars: mass-based colour + additive glow ----
+  // Stars: mass-based colour + additive glow
   // 0.1 Msun = red, 1 = yellow-white, 10 = blue-white
   function starColor(m) {
     const t = Math.min(1, Math.max(0, (Math.log10(m) + 1) / 2));
@@ -281,7 +281,7 @@ function drawNebula(cam) {
     return t < 0.5 ? lerp(red, yellow, t / 0.5) : lerp(yellow, blue, (t - 0.5) / 0.5);
   }
 
-  // ---- Trails: ring buffers, recorded by SIMULATED time ----
+  // Trails: ring buffers, recorded by SIMULATED time 
   const TRAIL_CAP = 600;  // samples stored per body (the slider picks how many are drawn)
   const TRAIL_DT = 0.002; // simulated years between samples
   let trailLength = 200;  // samples drawn; 0 = trails off
@@ -560,7 +560,7 @@ function drawNebula(cam) {
     ctx.fill();
   }
 
-  // ---- Merge flashes: glow + expanding particle burst ----
+  // Merge flashes: glow + expanding particle burst
   const activeFlashes = [];
   const FLASH_TIME = 700; // milliseconds
 
@@ -608,7 +608,7 @@ function drawNebula(cam) {
   }
 
 
-  // ---- Surface details that spin with the body ----
+  // Surface details that spin with the body
   function drawSurface(p, r, seed, colors, count, size) {
     if (r < 4) return;                       // too small to see
     const rand = (n) => { const x = Math.sin(seed * 9973 + n * 78.233) * 43758.5453; return x - Math.floor(x); };
@@ -663,7 +663,7 @@ function drawStar(p, mass, r, f, override = null) {
             drawSurface(p, r, mass, ['rgba(180,70,10,0.4)', 'rgba(255,255,255,0.35)'], 18, 0.14);
   }
 
-  // ---- Planets: lit spheres, with bands and rings for giants ----
+  // Planets: lit spheres, with bands and rings for giants
   // The star pulling hardest on body i (largest m/d^2), among bodies > 0.05 Msun
   function findLight(w, i) {
     let best = -1, bestPull = 0;
@@ -799,7 +799,7 @@ function drawStar(p, mass, r, f, override = null) {
     ctx.globalAlpha = 1;
   }
 
-  // ---- Overlay: center of mass ----
+  // Overlay: center of mass 
   let showCOM = false;
   function setShowCOM(v) { showCOM = v; }
 
@@ -827,7 +827,7 @@ function drawStar(p, mass, r, f, override = null) {
     ctx.fillText('CoM', p.x + 10, p.y - 8);
   }
 
-  // ---- Overlay: velocity / acceleration arrows ----
+  // Overlay: velocity / acceleration arrows
   let showVel = false, showAcc = false;
   function setShowVel(v) { showVel = v; }
   function setShowAcc(v) { showAcc = v; }
@@ -871,7 +871,7 @@ function drawStar(p, mass, r, f, override = null) {
     }
   }
 
-  // ---- Overlay: Hill spheres ----
+  // Overlay: Hill spheres 
   let showHill = false;
   function setShowHill(v) { showHill = v; }
 
@@ -897,7 +897,7 @@ function drawStar(p, mass, r, f, override = null) {
     ctx.setLineDash([]);
   }
 
-  // ---- Overlay: habitable zone ----
+  //  Overlay: habitable zone
   // Luminosity from mass: L ~ M^3.5 (in solar units). Zone edges: 0.95*sqrt(L) to 1.37*sqrt(L) AU.
   let showHZ = false;
   function setShowHZ(v) { showHZ = v; }
@@ -937,7 +937,7 @@ function drawStar(p, mass, r, f, override = null) {
     }
   }
 
-  // ---- Overlay: orbit plane disc for the selected body ----
+  // Overlay: orbit plane disc for the selected body 
   let showPlane = false;
   function setShowPlane(v) { showPlane = v; }
 
@@ -973,7 +973,7 @@ function drawStar(p, mass, r, f, override = null) {
     ctx.stroke();
   }
 
-  // ---- Overlay: ghost orbit plane while aiming a launch ----
+  // Overlay: ghost orbit plane while aiming a launch
 function drawAimPlane(cam, aim) {
     if (!aim || !aim.plane) return;
     const { center: c, pHat, qHat, R } = aim.plane;
@@ -1002,7 +1002,7 @@ function drawAimPlane(cam, aim) {
     ctx.setLineDash([]);
 }
 
-// ---- Overlay: axis gizmo (bottom-left corner) ----
+// Overlay: axis gizmo (bottom-left corner)
 let showGizmo = true;
 function setShowGizmo(v) { showGizmo = v; }
 
@@ -1035,7 +1035,7 @@ function drawGizmo(cam) {
     }
 }
 
-// ---- Overlay: edge glow for bodies that left the screen ----
+// Overlay: edge glow for bodies that left the screen 
 let showEdgeGlow = true;
 function setShowEdgeGlow(v) { showEdgeGlow = v; }
 
@@ -1064,7 +1064,7 @@ function drawEdgeGlow(cam, w) {
     ctx.restore();
 }
 
-  // ---- Overlay: distance scale bar ----
+  // Overlay: distance scale bar 
   // Pixels per AU at the camera target's depth (same formula for perspective and orthographic).
   let showScaleBar = true;
   function setShowScaleBar(v) { showScaleBar = v; }
@@ -1097,7 +1097,7 @@ function drawEdgeGlow(cam, w) {
     ctx.textAlign = 'start';
   }
 
-  // ---- Overlay: gravity field (rubber-sheet grid) ---- 
+  // Overlay: gravity field 
   let showField = false;
   function setShowField(v) { showField = v; }
 

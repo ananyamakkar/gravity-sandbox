@@ -56,6 +56,7 @@ function zeroMomentum(w) {
 //   trueScale start in true-scale mode (needed for tiny systems like Earth-Moon)
 //   speed     starting simulation speed (years per second)
 //   gain      starting launch strength
+
 export const PRESETS = {
   earth: {
     name: 'Sun + Earth',

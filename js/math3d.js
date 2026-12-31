@@ -1,7 +1,3 @@
-// 3D vector helpers. A vector is just [x, y, z].
-// A 3x3 matrix is a flat array of 9 numbers, row by row:
-// [m00, m01, m02, m10, m11, m12, m20, m21, m22]
-
 export const add   = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 export const sub   = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 export const scale = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
@@ -54,7 +50,7 @@ export function mulMat(a, b) {
   return r;
 }
 
-// ---- Camera ----
+// camera
 
 export function createCamera() {
   return {
